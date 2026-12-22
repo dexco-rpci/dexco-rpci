@@ -30,7 +30,7 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 | 10 | `supabase login` (cuenta de la planta) + `supabase link` (pide contraseña) | **Usuario** | 8.1 |
 | 11 | `supabase db push --linked --yes` (todas las migraciones, **incluida la de permisos** 🆕) + **comprobar permisos de `anon`** 🆕 + `functions deploy admin-users --use-api` + sembrar `site_settings` + **reactivar `site-sync`** 🆕 | Claude | 8.1, 9.6 |
 | 12 | Cerrar auto-registro; crear usuario oficina **y al menos un técnico** con su perfil | **Usuario** + Claude | 8.2 |
-| 13 | **Fichas PDF por TAG y manuales** del fabricante (solo enlaces verificados). 🆕 Ficha del fabricante por marca/modelo o TAG en `fichas_fabricante.json`, revisando modelo, precios y avisos de cada PDF. **Las que falten, Claude las busca en el proyecto y en la web oficial sin que se lo pidan** | Claude | 9.6 ⚠️ |
+| 13 | **Fichas PDF por TAG y manuales** del fabricante (solo enlaces verificados). 🆕 Ficha del fabricante por marca/modelo o TAG en `fichas_fabricante.json`, revisando modelo, precios y avisos de cada PDF. **Las que falten, Claude las busca en el proyecto y en la web oficial sin que se lo pidan**. 🆕 Con cada ficha, la **foto real del producto** (`"foto"`), que encabeza la galería por delante de los dibujos del Excel | Claude | 9.6, 6.6 ⚠️ |
 | 14 | Desde `/admin/`: 📥 Importar rutinas base → 🪄 Auto-asignar → revisar (con el **régimen de los pares A/B**); luego **rutinas incluidas** (`dexco_rutinas_incluidas.sql`) | **Usuario** (celular) o Claude | 9.4, 9.6, 9.7 |
 | 14b | **Línea base:** fecha aproximada del último mantenimiento de cada equipo/rutina. Sin esto el plan nunca avisa nada | Usuario da fechas, Claude carga | 11.1 |
 | 15 | Prueba en el celular: usuario de prueba, registrar, foto, QR T-Card impresa y escaneada | **Usuario** | 9.6 |
@@ -52,6 +52,7 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 - **Celular primero, siempre.** Los técnicos registran todo desde el celular. Toda pantalla nueva (sitio, administración, formularios) se diseña para celular y se prueba a 360 y 390 px antes que en escritorio: botones grandes, lo importante arriba, nada cortado, búsqueda por TAG a mano.
 - **Borrar con rutas absolutas.** La protección de Claude Code bloquea `rm -rf carpeta/*` después de un `cd`. Usa `rm -rf "/home/<usuario>/<proyecto>/docs/assets/images"` y luego `mkdir -p`.
 - 🆕 **Fichas del fabricante: sin que te lo pidan.** Apenas el sitio esté generado, cada equipo o instrumento debe tener su botón de ficha: búscala en el proyecto y en la web y publícala con el procedimiento de la Parte 9.6 ("Fichas que faltan"). El usuario no quiere hacerlo a mano. Pregunta solo por los documentos con aviso de propiedad intelectual y por los planos propios.
+- 🆕 **Foto real primero, sin que te lo pidan.** Las imágenes del Excel de fichas suelen ser caricaturas o esquemas. Con cada ficha del fabricante, sácale la foto real del producto y ponla en `"foto"` (Parte 6.6): así la galería abre con el equipo de verdad y el dibujo queda de segundo.
 - 🆕 **Tipos de equipo y rutinas: cargarlos, no solo proponerlos.** En DEXCO el sitio quedó publicado con los 37 equipos sin tipo ("no llenaste ni culo") porque la propuesta de rutinas se mostró y no se cargó.
 
 ---
@@ -341,6 +342,35 @@ En DEXCO el usuario tocó "Ver ficha técnica" esperando abrir el PDF y "no llev
 - Todo lo que abre un documento lleva **📄 y ↗**: "📄 Ficha técnica del fabricante ↗", "📄 Ficha técnica (PDF) ↗", "📄 Manual ↗", "📄 Mantenimiento ↗". Ningún nombre de pestaña repite el de un botón de documento.
 - Revisado a 320, 360, 390 y 1280 px. Si se parte del código de FANALCA, copiar este cambio.
 
+### 6.6 🆕 DEXCO — Foto real del equipo primero, dibujos del Excel de segundos (ya está en el código de DEXCO)
+
+El usuario: *"las imágenes que son caricaturizadas deben quedar de segundas y reemplazadas por una imagen real de la ficha técnica"*. Las imágenes del Excel de fichas suelen ser esquemas o caricaturas hechos para la ficha: en DEXCO, 30 de las 37. La galería tiene que abrir con una foto real del producto.
+
+- **Orden de la galería** (la primera imagen es la miniatura del botón "Ver N imágenes"):
+  1. Fotos del celular (`web-*`): son el equipo instalado.
+  2. **Foto del fabricante.**
+  3. Imágenes del Excel.
+  4. `extra-*` (planos).
+- **Dónde vive:** clave `"foto"` en la entrada del modelo (o del TAG) en `fichas_fabricante.json`, por ejemplo `{"archivo": "assets/fabricante/eh-promag-p300.pdf", "foto": "assets/fabricante/fotos/eh-promag-p300.jpg"}`. Una foto por modelo sirve para todos sus TAGs, sin copiarla por carpeta. Sobrevive a `convert_fichas` y a `site-sync` porque no está en `manifest.json`. El generador avisa si falta el archivo, y `test_mapa_real_fotos_existen_y_son_livianas` exige que exista y pese menos de 300 KB.
+- **Cómo sacarla.** Claude lo hace en el mismo paso de las fichas (Parte 9.6):
+  1. Extraer las imágenes de la página 1 de cada PDF publicado (`pymupdf`: `page.get_images(full=True)` + `pymupdf.Pixmap(doc, xref)`, descartando las menores de 150 px) y armar una hoja de contacto para mirarlas todas.
+  2. Usar solo una foto o un render del producto. Un plano, un esquema o un dibujo acotado no cuenta: la ficha de la Barnes AE 2 30 solo trae el dibujo acotado de la serie.
+  3. **Recortar al modelo exacto y leer el modelo impreso en la foto.** Las TI de E+H muestran varios equipos juntos:
+     - La del TMR31 traía al lado un TMR35, que se borró. Como su brida tiene brillos casi blancos, el relleno por color no la separa; hay que borrar por zona.
+     - La del FMR20B traía cuatro variantes. Se dejó la de cable y rosca de 1-1/2", que es la especificada.
+  4. Recortar los márgenes blancos, máximo 1000 px, JPEG calidad 85, en `docs/assets/fabricante/fotos/`. En DEXCO cada una pesó entre 9 y 74 KB.
+  5. **Si la ficha no trae foto**, buscarla en el sitio oficial del fabricante, nunca en el de un distribuidor ni la de otro modelo. Si el fabricante usa una sola foto para toda la serie (Barnes en barnes.com.co, página "Eléctricas (AE)"), se usa esa y se dice que es de la serie.
+  6. Anotar en la clave `_nota_fotos` de dónde salió cada foto y qué se recortó.
+- **No se toca:**
+  - Lo que ya trae una foto real en el Excel. En DEXCO: mezcladores Holly, Tsurumi 100-P-02B y Alfa Laval 100-SD-01.
+  - Lo que solo tiene planos: tamiz Holly, torre Protón y tanques.
+  - Lo que no tiene modelo: manómetros, paro de emergencia y electroválvula.
+
+  Todos esos siguen con su imagen del Excel.
+- **Revisar:** una hoja de contacto con la primera imagen de cada TAG, y la ficha a 320 y 360 px. Las URLs de todas las galerías tienen que responder 200 con `python3 -m http.server`.
+
+Resultado en DEXCO (2026-12-22): 17 TAGs abren con la foto real (las 8 Barnes, 100-AIT-03, 100-FIT-03, 100-LT-010 a 014 y 100-TT-07/08).
+
 ---
 
 ## Parte 7 — Publicar ✅ validado
@@ -525,10 +555,10 @@ Validado de punta a punta en FANALCA (2026-11-18): cambio en la base → Action 
 
 **🆕 DEXCO — Ficha técnica del fabricante por marca / modelo (ya está en el código de DEXCO).** El usuario pidió el botón con el PDF del fabricante, buscado en la carpeta `FICHAS TÉC Y CAT` del proyecto (organizada por fabricante, no por TAG) y emparejado por **marca y modelo**.
 
-- **Dónde vive:** `fichas_fabricante.json` en la raíz: clave = texto exacto de la columna `MARCA / MODELO` de la ficha (no distingue mayúsculas ni espacios), valor = ruta del PDF en `docs/assets/fabricante/`. Las claves que empiezan con `_` son notas. Un modelo cubre todos sus TAGs (pares A/B incluidos).
+- **Dónde vive:** `fichas_fabricante.json` en la raíz: clave = texto exacto de la columna `MARCA / MODELO` de la ficha (no distingue mayúsculas ni espacios), valor = ruta del PDF en `docs/assets/fabricante/`, o `{archivo, etiqueta, foto}` (la foto real del producto encabeza la galería, Parte 6.6). Las claves que empiezan con `_` son notas. Un modelo cubre todos sus TAGs (pares A/B incluidos).
 - **Botón:** "📄 Ficha técnica del fabricante ↗". Si la plantilla trae su propio enlace en la columna "Ficha Técnica", ese gana. El generador avisa si falta un PDF o si un modelo ya no aparece en ninguna ficha (la ficha cambió de texto). El test `test_mapa_real_…` comprueba el mapa contra la plantilla.
 - **Por qué no la columna de la plantilla ni Supabase:** la columna se vacía cada vez que se convierte un Excel nuevo (también cuando lo hace `site-sync`). Los PDF se sirven desde Pages, no desde Storage, así no gastan los límites del plan gratuito de Supabase (1 GB de archivos y su tráfico).
-- **Imágenes extra:** los archivos `extra-*` de `docs/assets/images/<TAG>/` (p. ej. el plano del fabricante en PNG) se agregan al final de la galería en cada generación. `convert_fichas` no los borra ni los lista en `manifest.json`. Un PDF de plano se pasa a PNG con `pymupdf` (≈2000 px) y se recortan los márgenes blancos.
+- **Imágenes extra:** los archivos `extra-*` de `docs/assets/images/<TAG>/` (p. ej. el plano del fabricante en PNG) se agregan al final de la galería en cada generación (orden completo: celular → foto del fabricante → Excel → `extra-*`, Parte 6.6). `convert_fichas` no los borra ni los lista en `manifest.json`. Un PDF de plano se pasa a PNG con `pymupdf` (≈2000 px) y se recortan los márgenes blancos.
 - **Antes de publicar cada PDF (no saltarse ninguno):**
   1. Abrirlo y confirmar que el **modelo impreso** es el de la ficha, con fases, voltaje y potencia. El nombre del archivo miente: en DEXCO "Barnes AE 2 30 (Trifasica).pdf" era la versión monofásica AE 2 30-1. El "Micropilot FMR20" era el modelo viejo de 26 GHz, no el FMR20B.
   2. Buscar precios (`precio`, `US$`, `USD`, `€`, `$` seguido de número). Las impresiones de la página de E+H traen precio; no se publican.
@@ -557,12 +587,13 @@ Validado de punta a punta en FANALCA (2026-11-18): cambio en la base → Action 
    - por MARCA / MODELO, si la ficha la trae;
    - por **TAG exacto** (`"100-AIT-03": …`), si la ficha no trae marca/modelo o el documento es propio de ese equipo. Por TAG gana sobre por modelo.
    - Si el documento no es una ficha técnica, se le pone etiqueta: `{"archivo": "assets/planos/….pdf", "etiqueta": "Plano del tanque"}`.
+   - Si el PDF trae una foto real del producto, se agrega `"foto"` en la misma entrada (Parte 6.6).
 6. **Equipos a medida** (tanques PRFV, cajas, estructuras): no tienen ficha en la web. Usar los **planos propios aprobados para construcción**, en la última versión. Nunca uno que diga "PRELIMINAR" ni uno "para cotización". Van en `docs/assets/planos/` con etiqueta "Plano del tanque". Preguntar antes de publicarlos, porque son propiedad de RPCI. En DEXCO el usuario dijo que sí.
 7. **Avisos de propiedad intelectual** (Alfa Laval, Protón): preguntar con `AskUserQuestion` y dejar la decisión en una clave `_nota_…`. En DEXCO el usuario publicó los dos.
 8. **Quedan sin botón**, y se dice en el informe final con el motivo:
    - Los "o equivalente": hasta que la ficha diga el modelo comprado.
    - Los equipos sin ningún documento publicable: en DEXCO, los mezcladores Holly, de los que solo existe la proforma con precios.
-9. **Informe final:** tabla TAG → documento → fuente, más la lista de los que quedaron sin botón y por qué.
+9. **Informe final:** tabla TAG → documento → foto → fuente, más la lista de los que quedaron sin botón y por qué.
 
 Resultado en DEXCO (2026-12-22): 24 de 37 TAGs con documento. El sitio sirve unos 30 MB de PDF desde Pages y nada desde Supabase.
 
@@ -736,5 +767,7 @@ Montaje del 2026-12-22. El detalle está en cada parte, marcado 🆕 DEXCO.
 | Dos planos del mismo equipo que no coinciden (Holly 13-nov y OC-03843) | Revisiones distintas del fabricante | Cruzar con la proforma final y la ficha; preguntar al usuario (Parte 9.6) |
 | El usuario tuvo que pedir que se buscaran las fichas que faltaban | No era un paso del montaje | Paso "Fichas que faltan" en la Parte 9.6: Claude las busca en el proyecto y en la web oficial del fabricante, sin que lo pidan |
 | Instrumento sin MARCA / MODELO pero con el modelo en otra fila ("TRANSMISOR: … CM442") | La ficha lo pone en otra propiedad | Clave por TAG exacto en `fichas_fabricante.json` |
+| La galería abría con una caricatura del equipo | Las imágenes del Excel son esquemas hechos para la ficha | Foto real del fabricante en `"foto"` de `fichas_fabricante.json`; va antes de las del Excel (Parte 6.6) |
+| Foto del fabricante con otro modelo al lado (TMR31 junto a un TMR35) | Las TI de E+H muestran la familia completa | Recortar al modelo exacto y leer el modelo impreso en la foto (Parte 6.6) |
 | Imagen agregada a mano que desaparece al regenerar | `convert_fichas` reescribe `manifest.json` | Nombrarla `extra-*` en `docs/assets/images/<TAG>/` (Parte 9.6) |
 | `git push` rechazado al publicar | `site-sync` publicó a la vez una foto subida desde el celular | `git fetch` + `rebase`; si chocan archivos generados, regenerar con la versión que dejó la Action. Nunca generar en local con un `SITE_SOURCE_VERSION` más nuevo que lo aplicado, porque la Action se salta ese cambio |

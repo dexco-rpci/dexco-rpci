@@ -180,3 +180,102 @@ def test_imagenes_extra_sin_manifest_y_sin_duplicar(tmp_path):
     em.add_extra_images([it], tmp_path)
     em.add_extra_images([it], tmp_path)
     assert it.images == ["extra-plano.png"]
+
+
+# ── Foto real del fabricante antes que los dibujos del Excel ──
+# Las imágenes del Excel suelen ser esquemas/caricaturas: la foto real del
+# producto (sacada de la ficha del fabricante) va primero y es la miniatura.
+# Solo las fotos del celular (web-*) van antes: son el equipo instalado.
+
+FOTO = "assets/fabricante/fotos/barnes-serie-ae.jpg"
+
+
+def _foto(out: Path, rel: str = FOTO) -> str:
+    f = out / rel
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_bytes(b"\xff\xd8\xff")
+    return rel
+
+
+def _mapa(tmp_path, foto=FOTO):
+    return {"Barnes / AE 2 30": {"archivo": _pdf(tmp_path, "assets/fabricante/ae.pdf"),
+                                 "foto": foto}}
+
+
+def test_foto_del_fabricante_va_antes_que_los_dibujos_del_excel(tmp_path):
+    _foto(tmp_path)
+    it = _item("Barnes / AE 2 30")
+    it.images = ["1.png", "extra-plano.png"]
+    avisos = em.apply_manufacturer_datasheets([it], _mapa(tmp_path), tmp_path)
+    assert it.images == [FOTO, "1.png", "extra-plano.png"] and avisos == []
+
+
+def test_fotos_del_celular_siguen_primero(tmp_path):
+    _foto(tmp_path)
+    it = _item("Barnes / AE 2 30")
+    it.images = ["web-1.jpg", "web-2.jpg", "1.png"]
+    em.apply_manufacturer_datasheets([it], _mapa(tmp_path), tmp_path)
+    assert it.images == ["web-1.jpg", "web-2.jpg", FOTO, "1.png"]
+
+
+def test_foto_sin_imagenes_del_excel(tmp_path):
+    _foto(tmp_path)
+    it = _item("Barnes / AE 2 30")
+    em.apply_manufacturer_datasheets([it], _mapa(tmp_path), tmp_path)
+    assert it.images == [FOTO]
+
+
+def test_foto_faltante_avisa_y_no_se_agrega(tmp_path):
+    it = _item("Barnes / AE 2 30")
+    it.images = ["1.png"]
+    avisos = em.apply_manufacturer_datasheets([it], _mapa(tmp_path), tmp_path)
+    assert it.images == ["1.png"]
+    assert any("barnes-serie-ae.jpg" in a for a in avisos)
+
+
+def test_foto_no_se_duplica(tmp_path):
+    _foto(tmp_path)
+    it = _item("Barnes / AE 2 30")
+    it.images = ["1.png"]
+    mapa = _mapa(tmp_path)
+    em.apply_manufacturer_datasheets([it], mapa, tmp_path)
+    em.apply_manufacturer_datasheets([it], mapa, tmp_path)
+    assert it.images == [FOTO, "1.png"]
+
+
+def test_foto_se_agrega_aunque_la_plantilla_traiga_su_ficha(tmp_path):
+    _foto(tmp_path)
+    it = _item("Barnes / AE 2 30", ficha="https://ejemplo.com/ficha.pdf")
+    em.apply_manufacturer_datasheets([it], _mapa(tmp_path), tmp_path)
+    assert it.ficha_tecnica_url == "https://ejemplo.com/ficha.pdf"
+    assert it.images == [FOTO]
+
+
+def test_entrada_sin_foto_no_toca_la_galeria(tmp_path):
+    rel = _pdf(tmp_path, "assets/fabricante/ae.pdf")
+    it = _item("Barnes / AE 2 30")
+    it.images = ["1.png"]
+    em.apply_manufacturer_datasheets([it], {"Barnes / AE 2 30": rel}, tmp_path)
+    assert it.images == ["1.png"]
+    assert em.datasheet_photo(rel) == "" and em.datasheet_photo({"archivo": rel}) == ""
+
+
+def test_galeria_usa_ruta_desde_la_raiz_para_la_foto_del_fabricante():
+    it = _item("Barnes / AE 2 30")
+    it.images = [FOTO, "1.png"]
+    html = em.render_item_page(it)
+    assert "&quot;../assets/fabricante/fotos/barnes-serie-ae.jpg&quot;" in html
+    assert "&quot;../assets/images/100-P-04A/1.png&quot;" in html
+    assert 'class="gallery-btn-thumb" src="../assets/fabricante/fotos/barnes-serie-ae.jpg"' in html
+    assert "Ver 2 imágenes" in html
+
+
+def test_mapa_real_fotos_existen_y_son_livianas():
+    mapa = em.load_manufacturer_datasheets(REPO / "fichas_fabricante.json")
+    fotos = {em.datasheet_photo(v) for v in mapa.values()} - {""}
+    assert fotos, "ninguna entrada de fichas_fabricante.json trae foto"
+    for rel in fotos:
+        f = REPO / "docs" / rel
+        assert f.is_file(), rel
+        assert f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"), rel
+        assert f.stat().st_size < 300 * 1024, f"{rel} pesa más de 300 KB (se ve en celular)"

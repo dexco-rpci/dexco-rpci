@@ -295,8 +295,8 @@ def load_manufacturer_datasheets(path: Path) -> dict:
 
     Clave: texto de MARCA / MODELO o un TAG exacto (para fichas sin marca/modelo
     o documentos propios de un equipo). Valor: ruta del PDF bajo docs/, o
-    {"archivo": ruta, "etiqueta": texto del botón}. Las claves que empiezan
-    con "_" son notas. Si el archivo no existe → {}.
+    {"archivo": ruta, "etiqueta": texto del botón, "foto": imagen bajo docs/}.
+    Las claves que empiezan con "_" son notas. Si el archivo no existe → {}.
     """
     if not path.exists():
         return {}
@@ -311,14 +311,39 @@ def datasheet_entry(valor) -> tuple[str, str]:
     return valor, DEFAULT_DATASHEET_LABEL
 
 
+def datasheet_photo(valor) -> str:
+    """Valor del mapa → ruta de la foto real del producto bajo docs/ ("" si no trae)."""
+    return (valor.get("foto") or "") if isinstance(valor, dict) else ""
+
+
+def insert_manufacturer_photo(images: list[str], foto: str) -> None:
+    """Pone la foto del fabricante después de las del celular (web-*) y antes
+    de las del Excel, que suelen ser esquemas o caricaturas."""
+    if foto in images:
+        return
+    pos = next((i for i, n in enumerate(images) if not n.startswith("web-")), len(images))
+    images.insert(pos, foto)
+
+
+def gallery_url(slug: str, fname: str) -> str:
+    """URL de una imagen de la galería desde docs/<cat>/<tag>.html.
+
+    Los nombres sueltos viven en assets/images/<TAG>/; las rutas con "/"
+    (la foto del fabricante, compartida por modelo) son relativas a docs/.
+    """
+    return f"../{fname}" if "/" in fname else f"../assets/images/{slug}/{fname}"
+
+
 def apply_manufacturer_datasheets(items: list, mapping: dict,
                                   output_dir: Path) -> list[str]:
     """Pone el PDF del fabricante como "Ficha Técnica" según TAG o MARCA / MODELO.
 
     Gana, en orden: el enlace que ya traiga la plantilla, la clave por TAG y la
     clave por MARCA / MODELO. Si el PDF no está en `output_dir`, no se pone el
-    botón. Devuelve los avisos (PDF faltante, clave que no corresponde a ningún
-    TAG: la ficha cambió de texto o el TAG se renombró).
+    botón. Si la entrada trae "foto", esa foto real del producto encabeza la
+    galería (solo detrás de las fotos del celular). Devuelve los avisos (PDF o
+    foto faltante, clave que no corresponde a ningún TAG: la ficha cambió de
+    texto o el TAG se renombró).
     """
     avisos = []
     usados: set[str] = set()
@@ -327,6 +352,9 @@ def apply_manufacturer_datasheets(items: list, mapping: dict,
         rel, _ = datasheet_entry(valor)
         if not (output_dir / rel).is_file():
             avisos.append(f"⚠️ Ficha del fabricante no encontrada: {rel} ({key})")
+        foto = datasheet_photo(valor)
+        if foto and not (output_dir / foto).is_file():
+            avisos.append(f"⚠️ Foto del fabricante no encontrada: {foto} ({key})")
     for it in items:
         key = it.tag if it.tag in mapping else None
         modelo = it.properties.get(MODEL_COLUMN)
@@ -339,6 +367,9 @@ def apply_manufacturer_datasheets(items: list, mapping: dict,
         if not it.ficha_tecnica_url and (output_dir / rel).is_file():
             it.ficha_tecnica_url = rel
             it.ficha_etiqueta = etiqueta
+        foto = datasheet_photo(mapping[key])
+        if foto and (output_dir / foto).is_file():
+            insert_manufacturer_photo(it.images, foto)
     for key in mapping:
         if key not in usados:
             avisos.append(f"⚠️ Ningún TAG corresponde a '{key}' (fichas_fabricante.json)")
@@ -856,9 +887,7 @@ def render_item_page(item: Item) -> str:
 
     # Galería de imágenes (si el TAG tiene)
     if item.images:
-        img_urls = [
-            f"../assets/images/{item.slug}/{fname}" for fname in item.images
-        ]
+        img_urls = [gallery_url(item.slug, fname) for fname in item.images]
         # data-images: JSON con las URLs (escapar comillas)
         data_attr = json.dumps(img_urls).replace('"', '&quot;')
         n = len(item.images)

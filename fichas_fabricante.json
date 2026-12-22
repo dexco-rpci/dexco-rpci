@@ -1,21 +1,41 @@
 {
-  "_nota": "Botón 'Ficha Técnica' por MARCA / MODELO (texto de la ficha; ignora mayúsculas y espacios) o por TAG exacto (gana el TAG). Valor: ruta bajo docs/ o {archivo, etiqueta}. Cada PDF revisado contra el modelo impreso; ninguno trae precios.",
-  "Barnes / AE 3 50": "assets/fabricante/barnes-ae-3-50-1D0385.pdf",
-  "Barnes / AE 2 30": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
+  "_nota": "Botón 'Ficha Técnica' por MARCA / MODELO (texto de la ficha; ignora mayúsculas y espacios) o por TAG exacto (gana el TAG). Valor: ruta bajo docs/ o {archivo, etiqueta, foto}. 'foto' = foto real del producto: encabeza la galería, antes de los dibujos del Excel (solo las fotos del celular van antes). Cada PDF revisado contra el modelo impreso; ninguno trae precios.",
+  "_nota_fotos": "Fotos en assets/fabricante/fotos/ (2026-12-22), sacadas de la página 1 de cada ficha publicada y recortadas al modelo: del TI del TMR31 se quitó el TMR35 que sale al lado; del FMR20B se dejó la versión con cable y rosca de 1-1/2 (la especificada); del Cerabar, la variante con brida. La ficha de la AE 2 30 no trae foto: barnes-serie-ae.jpg es la foto oficial de la serie AE (barnes.com.co, página 'Eléctricas (AE)', la misma para todos los modelos AE). Tsurumi, Alfa Laval y los mezcladores ya traen foto real en el Excel; Holly, Protón y los tanques solo tienen planos.",
+  "Barnes / AE 3 50": {
+    "archivo": "assets/fabricante/barnes-ae-3-50-1D0385.pdf",
+    "foto": "assets/fabricante/fotos/barnes-ae-3-50.jpg"
+  },
+  "Barnes / AE 2 30": {
+    "archivo": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
+    "foto": "assets/fabricante/fotos/barnes-serie-ae.jpg"
+  },
   "Tsurumi / 50NHC22.2 Rank 80": "assets/fabricante/tsurumi-serie-nh-50NHC22.2.pdf",
-  "Endress+Hauser / Proline Promag P 300": "assets/fabricante/eh-promag-p300.pdf",
-  "Endress+Hauser / Cerabar PMC51B": "assets/fabricante/eh-cerabar-pmc51b.pdf",
+  "Endress+Hauser / Proline Promag P 300": {
+    "archivo": "assets/fabricante/eh-promag-p300.pdf",
+    "foto": "assets/fabricante/fotos/eh-promag-p300.jpg"
+  },
+  "Endress+Hauser / Cerabar PMC51B": {
+    "archivo": "assets/fabricante/eh-cerabar-pmc51b.pdf",
+    "foto": "assets/fabricante/fotos/eh-cerabar-pmc51b.jpg"
+  },
   "_nota_alfa_laval": "Especificación del ALDEC 28 (artículo 8070055567, 2-sep-2026) publicada por decisión del usuario (2026-12-22) pese al aviso de propiedad intelectual de Alfa Laval.",
   "Alfa Laval / ALDEC 28": "assets/fabricante/alfalaval-aldec-28-especificacion.pdf",
   "_nota_holly": "Plano Holly del 13-nov-2026 (coincide con la ficha y con la proforma final del 24-nov: entrada DN150, vibrador 0.3 kW). El plano OC-03843 del 27-nov dice DN125 y 0.12 kW: confirmar con Holly.",
   "Wuxi Holly / HLSS-2000": "assets/fabricante/holly-hlss-2000-plano.pdf",
   "_nota_web": "Descargados el 2026-12-22 del servidor oficial de Endress+Hauser (bdih-download.endress.com), en español: TI01796FES 04.25 (FMR20B), TI00123RES 23.25 (TMR31), TI00444CES 29.25 (CM442).",
-  "Endress+Hauser / Micropilot FMR20B": "assets/fabricante/eh-micropilot-fmr20b-ti-es.pdf",
-  "Endress+Hauser / Easytemp TMR31": "assets/fabricante/eh-easytemp-tmr31-ti-es.pdf",
+  "Endress+Hauser / Micropilot FMR20B": {
+    "archivo": "assets/fabricante/eh-micropilot-fmr20b-ti-es.pdf",
+    "foto": "assets/fabricante/fotos/eh-micropilot-fmr20b.jpg"
+  },
+  "Endress+Hauser / Easytemp TMR31": {
+    "archivo": "assets/fabricante/eh-easytemp-tmr31-ti-es.pdf",
+    "foto": "assets/fabricante/fotos/eh-easytemp-tmr31.jpg"
+  },
   "_nota_ait": "100-AIT-03 no tiene MARCA / MODELO; su ficha dice TRANSMISOR: Endress+Hauser Liquiline CM442 (CM442-AAM2A2F011A).",
   "100-AIT-03": {
     "archivo": "assets/fabricante/eh-liquiline-cm442-ti-es.pdf",
-    "etiqueta": "Ficha técnica del transmisor"
+    "etiqueta": "Ficha técnica del transmisor",
+    "foto": "assets/fabricante/fotos/eh-liquiline-cm442.jpg"
   },
   "_nota_proton": "Plano de conjunto Protón 104710-0-001 rev 0 (26-nov-2026), publicado por decisión del usuario (2026-12-22) pese al aviso de propiedad intelectual de Industrias Protón.",
   "Protón / PF 200 OG21": "assets/fabricante/proton-pf200-og-conjunto-general.pdf",
