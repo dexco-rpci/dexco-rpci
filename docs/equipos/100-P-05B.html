@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#282828">
+    <title>100-P-05B - BOMBA DE AGUA — QR DEXCO Mejoras PTAR</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../maintenance.css">
+    <script>
+        window.__SUPABASE_CONFIG__ = {
+            url: "",
+            anonKey: ""
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    
+</head>
+<body data-rel="../">
+    <div class="sidebar-backdrop" aria-hidden="true"></div>
+    <header class="banner">
+        <button class="menu-toggle" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <a class="home-btn" href="../index.html" aria-label="Inicio">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5L12 3l9 7.5"/>
+                <path d="M5 9.5V21h5v-6h4v6h5V9.5"/>
+            </svg>
+        </a>
+        <a class="banner-logo banner-logo-left" href="https://rpci.com.co" target="_blank" rel="noopener" aria-label="RPCI">
+            <img class="banner-logo-img" src="../assets/logos/LogoRPCI.png" alt="RPCI">
+        </a>
+        <h1 class="banner-title">
+            <span class="banner-title-full">Documentación Técnica — DEXCO Mejoras PTAR</span>
+            <span class="banner-title-short">DEXCO Mejoras PTAR</span>
+        </h1>
+        <a class="banner-logo banner-logo-right" href="https://www.dex.co/" target="_blank" rel="noopener" aria-label="Dexco"><img class="banner-logo-img" src="../assets/logos/LogoCliente.png" alt="Dexco"></a>
+        <button class="search-toggle" aria-label="Buscar" aria-controls="search-modal" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="21" y1="21" x2="16.5" y2="16.5"/>
+            </svg>
+        </button>
+        <a class="home-btn admin-btn" href="../admin/" aria-label="Administración" title="Administración">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+            </svg>
+        </a>
+    </header>
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="Galería de imágenes" aria-modal="true">
+        <div class="lightbox-overlay" aria-hidden="true"></div>
+        <button class="lightbox-close" aria-label="Cerrar galería">✕</button>
+        <button class="lightbox-prev" aria-label="Imagen anterior">‹</button>
+        <button class="lightbox-next" aria-label="Imagen siguiente">›</button>
+        <figure class="lightbox-figure">
+            <img class="lightbox-img" alt="">
+            <figcaption class="lightbox-caption"></figcaption>
+        </figure>
+        <div class="lightbox-counter" aria-live="polite">1 / 1</div>
+    </div>
+    <div class="search-modal" id="search-modal" hidden role="dialog" aria-label="Búsqueda" aria-modal="true">
+        <div class="search-modal-overlay" aria-hidden="true"></div>
+        <div class="search-modal-box" role="document">
+            <div class="search-modal-head">
+                <svg class="search-modal-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <line x1="21" y1="21" x2="16.5" y2="16.5"/>
+                </svg>
+                <input type="search" class="search-input" placeholder="Buscar TAG, función, marca…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Buscar">
+                <button class="search-modal-close" aria-label="Cerrar búsqueda">✕</button>
+            </div>
+            <div class="search-results" aria-live="polite"></div>
+            <div class="search-hint">
+                <kbd>Esc</kbd> para cerrar
+            </div>
+        </div>
+    </div>
+    <div class="layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <a href="../index.html">
+                    <h1>QR DEXCO Mejoras PTAR</h1>
+                </a>
+                <button class="sidebar-close" aria-label="Cerrar menú">✕</button>
+            </div>
+            <nav class="nav"><ul class="nav-list">
+<li class="nav-feed"><a class="nav-link-feed" href="../mantenimientos.html">🛠 Últimos mantenimientos</a></li>
+<li class="nav-group">
+<div class="nav-cat-row">
+<button class="nav-cat" aria-expanded="false">EQUIPOS</button>
+</div>
+<a class="nav-cat-link" href="../equipos/index.html">Ver categoría completa →</a>
+<ul class="nav-items">
+<li><a href="../equipos/100-MX-01.html">100-MX-01</a></li>
+<li><a href="../equipos/100-MX-04.html">100-MX-04</a></li>
+<li><a href="../equipos/100-MX-05.html">100-MX-05</a></li>
+<li><a href="../equipos/100-P-01A.html">100-P-01A</a></li>
+<li><a href="../equipos/100-P-01B.html">100-P-01B</a></li>
+<li><a href="../equipos/100-P-02B.html">100-P-02B</a></li>
+<li><a href="../equipos/100-P-04A.html">100-P-04A</a></li>
+<li><a href="../equipos/100-P-04B.html">100-P-04B</a></li>
+<li><a href="../equipos/100-P-05A.html">100-P-05A</a></li>
+<li><a class="active" href="../equipos/100-P-05B.html">100-P-05B</a></li>
+<li><a href="../equipos/100-P-06A.html">100-P-06A</a></li>
+<li><a href="../equipos/100-P-06B.html">100-P-06B</a></li>
+<li><a href="../equipos/100-PS-01.html">100-PS-01</a></li>
+<li><a href="../equipos/100-SD-01.html">100-SD-01</a></li>
+<li><a href="../equipos/100-TW-01.html">100-TW-01</a></li>
+</ul></li>
+<li class="nav-group">
+<div class="nav-cat-row">
+<button class="nav-cat" aria-expanded="false">INSTRUMENTOS</button>
+</div>
+<a class="nav-cat-link" href="../instrumentos/index.html">Ver categoría completa →</a>
+<ul class="nav-items">
+<li><a href="../instrumentos/100-AIT-03.html">100-AIT-03</a></li>
+<li><a href="../instrumentos/100-FIT-03.html">100-FIT-03</a></li>
+<li><a href="../instrumentos/100-HS-01.html">100-HS-01</a></li>
+<li><a href="../instrumentos/100-LT-010.html">100-LT-010</a></li>
+<li><a href="../instrumentos/100-LT-011.html">100-LT-011</a></li>
+<li><a href="../instrumentos/100-LT-012.html">100-LT-012</a></li>
+<li><a href="../instrumentos/100-LT-013.html">100-LT-013</a></li>
+<li><a href="../instrumentos/100-LT-014.html">100-LT-014</a></li>
+<li><a href="../instrumentos/100-PI-010A.html">100-PI-010A</a></li>
+<li><a href="../instrumentos/100-PI-010B.html">100-PI-010B</a></li>
+<li><a href="../instrumentos/100-PI-012A.html">100-PI-012A</a></li>
+<li><a href="../instrumentos/100-PI-012B.html">100-PI-012B</a></li>
+<li><a href="../instrumentos/100-PI-013A.html">100-PI-013A</a></li>
+<li><a href="../instrumentos/100-PI-013B.html">100-PI-013B</a></li>
+<li><a href="../instrumentos/100-PI-014A.html">100-PI-014A</a></li>
+<li><a href="../instrumentos/100-PI-014B.html">100-PI-014B</a></li>
+<li><a href="../instrumentos/100-TT-07.html">100-TT-07</a></li>
+<li><a href="../instrumentos/100-TT-08.html">100-TT-08</a></li>
+<li><a href="../instrumentos/100-XV-01.html">100-XV-01</a></li>
+</ul></li>
+<li class="nav-group">
+<div class="nav-cat-row">
+<button class="nav-cat" aria-expanded="false">TANQUES</button>
+</div>
+<a class="nav-cat-link" href="../tanques/index.html">Ver categoría completa →</a>
+<ul class="nav-items">
+<li><a href="../tanques/100-TK-01.html">100-TK-01</a></li>
+<li><a href="../tanques/100-TK-04.html">100-TK-04</a></li>
+<li><a href="../tanques/100-TK-05.html">100-TK-05</a></li>
+</ul></li>
+<li class="nav-admin"><a class="nav-link-admin" href="../admin/">⚙️ Administración</a></li>
+</ul></nav>
+        </aside>
+        <main class="content">
+            <article>
+<header class="page-header"><h1>100-P-05B - BOMBA DE AGUA</h1>
+<p class="breadcrumb"><a href="../index.html">Inicio</a> / <a href="index.html">EQUIPOS</a> / <span>100-P-05B</span></p>
+</header>
+<div class="view-toggle" role="tablist">
+<button type="button" class="view-toggle-btn active" id="btn-ver-ficha" role="tab" aria-selected="true" aria-controls="ficha-view">Ver ficha técnica</button>
+<button type="button" class="view-toggle-btn" id="btn-ver-historial" role="tab" aria-selected="false" aria-controls="historial-view">Ver/agregar historial de mantenimiento</button>
+</div>
+<div id="ficha-view" role="tabpanel">
+<button class="gallery-btn" data-images="[&quot;../assets/images/100-P-05B/1.png&quot;]" data-tag="100-P-05B"><img class="gallery-btn-thumb" src="../assets/images/100-P-05B/1.png" alt="" loading="lazy" onerror="this.onerror=null;this.src='../assets/icons/generic-image.svg'"><span class="gallery-btn-label">Ver imagen</span></button>
+<div class="accordion">
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">Nº DE UNIDADES</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>06 unidades</p>
+<p>03 en funcionamiento y 03 en Standby (una por par)</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">SERVICIO</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>Pretratamiento de agua residual no doméstica (ARnD)</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">FUNCIÓN</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>P-04: 100-TK-04 hacia decanter 100-SD-01</p>
+<p>P-05: 100-TK-05 hacia torre 100-TW-01</p>
+<p>P-06: pileta de la torre hacia TK de homogenización</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">DESCRIPCIÓN DE OPERACIÓN</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>Continua</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">FLUIDO</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>ARnD</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">DENSIDAD APROXIMADA g/ml</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>1</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">pH</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>4.5 - 5</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">TEMPERATURA MÁXIMA FLUIDO (°C)</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>80 (P-04, P-05) / 33 (P-06)</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">TIPO</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>Centrífuga autocebante monobloque horizontal</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">VOLTAJE (V)</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>3~440</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">FRECUENCIA</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>60Hz</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">MATERIAL</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>Cuerpo, voluta e impulsor: hierro fundido ASTM A-48 Cl. 30 / Sello mecánico en Viton (apto para ~80 °C)</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">MARCA / MODELO</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>Barnes / AE 2 30</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">PUNTO DE DISEÑO</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>12 m3/h @ 15 mca</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">CAUDAL MÁXIMO (m3 /h)</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>32</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">IMPELLERS</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>Semiabierto</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">NÚMERO DE ETAPAS</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>1</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">MÁXIMA PRESIÓN (mca)</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>32</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">VELOCIDAD MOTOR (RPM)</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>3500</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">POTENCIA (HP)</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>3</p></div></div>
+<div class="acc-item">
+<button class="acc-header" aria-expanded="false"><span class="acc-title">SUCCIÓN x DESCARGA</span><span class="acc-chevron" aria-hidden="true">›</span></button>
+<div class="acc-body"><p>2&quot; x 2&quot; NPT</p></div></div>
+</div>
+</div>
+<div id="historial-view" role="tabpanel" data-tag="100-P-05B" hidden></div>
+            </article>
+        </main>
+    </div>
+    <script src="../search-index.js"></script>
+    <script src="../script.js"></script>
+    <script src="../maintenance_agenda.js"></script>
+    <script src="../maintenance.js"></script>
+    
+</body>
+</html>

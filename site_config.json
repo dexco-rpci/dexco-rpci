@@ -1,0 +1,30 @@
+{
+  "site_title": "QR DEXCO Mejoras PTAR",
+  "banner_title_full": "Documentación Técnica — DEXCO Mejoras PTAR",
+  "banner_title_short": "DEXCO Mejoras PTAR",
+  "site_url": "https://dexco-rpci.github.io/dexco-rpci/",
+  "theme": {
+    "accent": "#282828",
+    "accent_hover": "#3d3e40",
+    "banner_gradient": "linear-gradient(135deg, #282828 0%, #3d3e40 55%, #58595b 100%)",
+    "banner_text": "#ffffff",
+    "banner_shadow": "0 4px 14px rgba(40,40,40,0.30)",
+    "content_bg": "#f1f2f2",
+    "card_bg": "#ffffff",
+    "text": "#1f2328",
+    "text_muted": "#58595b",
+    "border": "#e6e7e8"
+  },
+  "logos": {
+    "left": "assets/logos/LogoRPCI.png",
+    "left_alt": "RPCI",
+    "left_href": "https://rpci.com.co",
+    "right": "assets/logos/LogoCliente.png",
+    "right_alt": "Dexco",
+    "right_href": "https://www.dex.co/"
+  },
+  "supabase": {
+    "url": "",
+    "anon_key": ""
+  }
+}
