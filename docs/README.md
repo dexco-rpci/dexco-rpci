@@ -2,7 +2,7 @@
 
 Sitio generado automáticamente desde `plantilla_sitio.xlsx`.
 
-- **Fecha:** 2026-12-22 15:47:09
+- **Fecha:** 2026-12-22 16:02:23
 - **TAGs publicados:** 37
 - **Categorías:** EQUIPOS, INSTRUMENTOS, TANQUES
 
