@@ -30,7 +30,7 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 | 10 | `supabase login` (cuenta de la planta) + `supabase link` (pide contraseña) | **Usuario** | 8.1 |
 | 11 | `supabase db push --linked --yes` (todas las migraciones, **incluida la de permisos** 🆕) + **comprobar permisos de `anon`** 🆕 + `functions deploy admin-users --use-api` + sembrar `site_settings` + **reactivar `site-sync`** 🆕 | Claude | 8.1, 9.6 |
 | 12 | Cerrar auto-registro; crear usuario oficina **y al menos un técnico** con su perfil | **Usuario** + Claude | 8.2 |
-| 13 | **Fichas PDF por TAG y manuales** del fabricante (solo enlaces verificados). 🆕 Ficha del fabricante por marca/modelo en `fichas_fabricante.json`, revisando modelo, precios y avisos de cada PDF | Claude | 9.6 ⚠️ |
+| 13 | **Fichas PDF por TAG y manuales** del fabricante (solo enlaces verificados). 🆕 Ficha del fabricante por marca/modelo o TAG en `fichas_fabricante.json`, revisando modelo, precios y avisos de cada PDF. **Las que falten, Claude las busca en el proyecto y en la web oficial sin que se lo pidan** | Claude | 9.6 ⚠️ |
 | 14 | Desde `/admin/`: 📥 Importar rutinas base → 🪄 Auto-asignar → revisar (con el **régimen de los pares A/B**); luego **rutinas incluidas** (`dexco_rutinas_incluidas.sql`) | **Usuario** (celular) o Claude | 9.4, 9.6, 9.7 |
 | 14b | **Línea base:** fecha aproximada del último mantenimiento de cada equipo/rutina. Sin esto el plan nunca avisa nada | Usuario da fechas, Claude carga | 11.1 |
 | 15 | Prueba en el celular: usuario de prueba, registrar, foto, QR T-Card impresa y escaneada | **Usuario** | 9.6 |
@@ -51,6 +51,8 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 - Español en todo. Rama `master`.
 - **Celular primero, siempre.** Los técnicos registran todo desde el celular. Toda pantalla nueva (sitio, administración, formularios) se diseña para celular y se prueba a 360 y 390 px antes que en escritorio: botones grandes, lo importante arriba, nada cortado, búsqueda por TAG a mano.
 - **Borrar con rutas absolutas.** La protección de Claude Code bloquea `rm -rf carpeta/*` después de un `cd`. Usa `rm -rf "/home/<usuario>/<proyecto>/docs/assets/images"` y luego `mkdir -p`.
+- 🆕 **Fichas del fabricante: sin que te lo pidan.** Apenas el sitio esté generado, cada equipo o instrumento debe tener su botón de ficha: búscala en el proyecto y en la web y publícala con el procedimiento de la Parte 9.6 ("Fichas que faltan"). El usuario no quiere hacerlo a mano. Pregunta solo por los documentos con aviso de propiedad intelectual y por los planos propios.
+- 🆕 **Tipos de equipo y rutinas: cargarlos, no solo proponerlos.** En DEXCO el sitio quedó publicado con los 37 equipos sin tipo ("no llenaste ni culo") porque la propuesta de rutinas se mostró y no se cargó.
 
 ---
 
@@ -536,6 +538,34 @@ Validado de punta a punta en FANALCA (2026-11-18): cambio en la base → Action 
   6. Las fotos de la carpeta `FOTOS/` del proyecto suelen ser de la planta **existente** (equipos viejos), no del equipo nuevo. Las fotos reales se toman con el celular desde el admin cuando llega el equipo.
 - **Sin marca/modelo o "o equivalente"** (manómetros, paro de emergencia, electroválvula): sin botón hasta que se defina el equipo comprado.
 
+**🆕 DEXCO — Fichas que faltan: búscalas y publícalas (Claude, sin que lo pidan).** En DEXCO el usuario tuvo que pedirlo; desde la próxima planta es parte del montaje.
+
+1. **Listar los TAGs sin ficha** después de generar:
+   ```bash
+   python3 -c "import json; m=json.load(open('docs/migration_metadata.json')); print([t['tag'] for t in m['tags'] if not t['ficha_tecnica_url']])"
+   ```
+   Para cada uno, leer todas sus propiedades (no solo MARCA / MODELO): en DEXCO el analizador de pH no tenía marca/modelo, pero su ficha decía "TRANSMISOR: Endress+Hauser Liquiline CM442".
+2. **Buscar en este orden:**
+   - La carpeta de fichas y catálogos del proyecto.
+   - El resto del proyecto: `INGENIERIA/1. Dibujo/Planos`, `DOC COMPLEMENTARIOS` y `COMPRAS`. Lo de COMPRAS solo se lee, porque trae precios. Ahí estaban el plano de conjunto de la torre Protón y los planos de los tanques.
+   - La web, **solo en el sitio oficial del fabricante**: nada de distribuidores, Scribd ni manualslib si existe el oficial.
+     - Endress+Hauser publica su "Información técnica" (TI) en `bdih-download.endress.com`. Buscar por código de documento ("TI01796FES"…) y preferir la versión en español (`…ES_…`) y la edición más reciente.
+     - Códigos usados en DEXCO: FMR20B = TI01796F, TMR31 = TI00123R, CM442 = TI00444C, Promag P 300 y Cerabar PMC51B también tienen TI.
+3. **Descargar** con `curl -sSL` a una carpeta temporal nueva. Exigir `200 application/pdf` y que el archivo empiece con `%PDF`. Después revisarlo como en los pasos de arriba: modelo impreso, precios y avisos.
+4. **Publicarlo copiado en `docs/assets/fabricante/`, no enlazado al sitio del fabricante.** Los enlaces externos cambian y se rompen, y el QR tiene que funcionar años. Anotar en una clave `_nota_web` de `fichas_fabricante.json` de dónde salió cada PDF, con código y edición.
+5. **Clave en `fichas_fabricante.json`:**
+   - por MARCA / MODELO, si la ficha la trae;
+   - por **TAG exacto** (`"100-AIT-03": …`), si la ficha no trae marca/modelo o el documento es propio de ese equipo. Por TAG gana sobre por modelo.
+   - Si el documento no es una ficha técnica, se le pone etiqueta: `{"archivo": "assets/planos/….pdf", "etiqueta": "Plano del tanque"}`.
+6. **Equipos a medida** (tanques PRFV, cajas, estructuras): no tienen ficha en la web. Usar los **planos propios aprobados para construcción**, en la última versión. Nunca uno que diga "PRELIMINAR" ni uno "para cotización". Van en `docs/assets/planos/` con etiqueta "Plano del tanque". Preguntar antes de publicarlos, porque son propiedad de RPCI. En DEXCO el usuario dijo que sí.
+7. **Avisos de propiedad intelectual** (Alfa Laval, Protón): preguntar con `AskUserQuestion` y dejar la decisión en una clave `_nota_…`. En DEXCO el usuario publicó los dos.
+8. **Quedan sin botón**, y se dice en el informe final con el motivo:
+   - Los "o equivalente": hasta que la ficha diga el modelo comprado.
+   - Los equipos sin ningún documento publicable: en DEXCO, los mezcladores Holly, de los que solo existe la proforma con precios.
+9. **Informe final:** tabla TAG → documento → fuente, más la lista de los que quedaron sin botón y por qué.
+
+Resultado en DEXCO (2026-12-22): 24 de 37 TAGs con documento. El sitio sirve unos 30 MB de PDF desde Pages y nada desde Supabase.
+
 **Logo para QR:** el del banner suele ser blanco y no se ve sobre el QR. Va aparte, a color sobre fondo blanco, en `docs/assets/logos/LogoQR.png` (🌐 Sitio → "Logo para los QR"; migración `20261118160000_qr_logo.sql`). En FANALCA es `LogoCliente_azul.png`. Si falta, usa `LogoCliente.png`.
 
 **`sabana_base.xlsx` ahora trae los 8 tipos de equipo de FANALCA** (bombas sumergibles, neumáticas, sopladores, compresor, filtro prensa, reactor MBBR, tanques, difusor ciclónico) con sus 38 rutinas, letras de TAG y palabras clave, más la centrífuga horizontal de ejemplo. **En DEXCO:** después de subir el Excel de fichas, 🔧 Rutinas → 📥 Importar rutinas base y ⚙️ Equipos → 🪄 Auto-asignar; revisar lo que no coincida. Migraciones de esta parte: `20261118140000_site_settings.sql`, `20261118150000_site_photos_resources.sql`.
@@ -704,5 +734,7 @@ Montaje del 2026-12-22. El detalle está en cada parte, marcado 🆕 DEXCO.
 | PDF del fabricante con nombre engañoso ("Trifasica" que era monofásica; FMR20 viejo por FMR20B) | El nombre del archivo no garantiza el modelo | Leer el modelo, las fases y la potencia dentro del PDF contra la ficha (Parte 9.6) |
 | Catálogos con precio o con aviso de propiedad intelectual en la carpeta del proyecto | Impresiones web de E+H con precio; Alfa Laval prohíbe copiar | Buscar precios y avisos antes de publicar; lo protegido, solo si el usuario lo decide (Parte 9.6) |
 | Dos planos del mismo equipo que no coinciden (Holly 13-nov y OC-03843) | Revisiones distintas del fabricante | Cruzar con la proforma final y la ficha; preguntar al usuario (Parte 9.6) |
+| El usuario tuvo que pedir que se buscaran las fichas que faltaban | No era un paso del montaje | Paso "Fichas que faltan" en la Parte 9.6: Claude las busca en el proyecto y en la web oficial del fabricante, sin que lo pidan |
+| Instrumento sin MARCA / MODELO pero con el modelo en otra fila ("TRANSMISOR: … CM442") | La ficha lo pone en otra propiedad | Clave por TAG exacto en `fichas_fabricante.json` |
 | Imagen agregada a mano que desaparece al regenerar | `convert_fichas` reescribe `manifest.json` | Nombrarla `extra-*` en `docs/assets/images/<TAG>/` (Parte 9.6) |
 | `git push` rechazado al publicar | `site-sync` publicó a la vez una foto subida desde el celular | `git fetch` + `rebase`; si chocan archivos generados, regenerar con la versión que dejó la Action. Nunca generar en local con un `SITE_SOURCE_VERSION` más nuevo que lo aplicado, porque la Action se salta ese cambio |

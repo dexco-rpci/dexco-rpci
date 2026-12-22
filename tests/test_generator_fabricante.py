@@ -94,16 +94,42 @@ def test_cargar_mapa_ignora_comentarios_y_tolera_que_no_exista(tmp_path):
     assert em.load_manufacturer_datasheets(tmp_path / "no.json") == {}
 
 
-def test_mapa_real_cada_modelo_existe_en_la_plantilla_y_su_pdf_en_docs():
+def test_mapa_real_cada_clave_existe_en_la_plantilla_y_su_pdf_en_docs():
     mapa = em.load_manufacturer_datasheets(REPO / "fichas_fabricante.json")
     assert mapa, "fichas_fabricante.json vacío o inexistente"
     ws = openpyxl.load_workbook(REPO / "plantilla_sitio.xlsx", read_only=True).active
     rows = list(ws.iter_rows(values_only=True))
     col = list(rows[0]).index("MARCA / MODELO")
     modelos = {em.normalize_model(str(r[col])) for r in rows[1:] if r[col]}
-    for modelo, rel in mapa.items():
-        assert em.normalize_model(modelo) in modelos, modelo
+    tags = {r[0] for r in rows[1:] if r[0]}
+    for clave, valor in mapa.items():
+        rel, _ = em.datasheet_entry(valor)
+        assert clave in tags or em.normalize_model(clave) in modelos, clave
         assert (REPO / "docs" / rel).is_file(), rel
+
+
+def test_clave_por_tag_sirve_sin_marca_modelo(tmp_path):
+    rel = _pdf(tmp_path, "assets/fabricante/eh-cm442.pdf")
+    it = _item(None, tag="100-AIT-03")
+    avisos = em.apply_manufacturer_datasheets([it], {"100-AIT-03": rel}, tmp_path)
+    assert it.ficha_tecnica_url == rel and avisos == []
+
+
+def test_clave_por_tag_gana_sobre_el_modelo(tmp_path):
+    a = _pdf(tmp_path, "assets/fabricante/modelo.pdf")
+    b = _pdf(tmp_path, "assets/fabricante/propio.pdf")
+    it = _item("Barnes / AE 2 30", tag="100-P-04A")
+    em.apply_manufacturer_datasheets([it], {"Barnes / AE 2 30": a, "100-P-04A": b}, tmp_path)
+    assert it.ficha_tecnica_url == b
+
+
+def test_etiqueta_propia_del_documento(tmp_path):
+    rel = _pdf(tmp_path, "assets/fabricante/tk-01.pdf")
+    it = _item(None, tag="100-TK-01")
+    em.apply_manufacturer_datasheets(
+        [it], {"100-TK-01": {"archivo": rel, "etiqueta": "Plano del tanque"}}, tmp_path)
+    html = em.render_item_page(it)
+    assert "📄 Plano del tanque ↗" in html and "Ficha técnica" not in html.split("external-links")[1]
 
 
 # ── Pestañas de la ficha (no deben parecer botones que abren otro enlace) ──

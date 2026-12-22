@@ -149,7 +149,7 @@ class Item:
     curva_url: Optional[str] = None
     images: list[str] = field(default_factory=list)  # nombres de archivo (1.png, 2.jpeg…)
     resources: dict[str, str] = field(default_factory=dict)  # {col_name: url} desde TAG_RESOURCES.xlsx
-    ficha_fabricante: bool = False  # la Ficha Técnica vino de fichas_fabricante.json
+    ficha_etiqueta: str = ""  # texto del botón si vino de fichas_fabricante.json
 
     @property
     def slug(self) -> str:
@@ -287,10 +287,16 @@ def normalize_model(text: str) -> str:
     return re.sub(r"\s+", " ", t)
 
 
-def load_manufacturer_datasheets(path: Path) -> dict[str, str]:
-    """Lee fichas_fabricante.json → {MARCA / MODELO: ruta del PDF bajo docs/}.
+DEFAULT_DATASHEET_LABEL = "Ficha técnica del fabricante"
 
-    Las claves que empiezan con "_" son notas. Si el archivo no existe → {}.
+
+def load_manufacturer_datasheets(path: Path) -> dict:
+    """Lee fichas_fabricante.json → {clave: valor}.
+
+    Clave: texto de MARCA / MODELO o un TAG exacto (para fichas sin marca/modelo
+    o documentos propios de un equipo). Valor: ruta del PDF bajo docs/, o
+    {"archivo": ruta, "etiqueta": texto del botón}. Las claves que empiezan
+    con "_" son notas. Si el archivo no existe → {}.
     """
     if not path.exists():
         return {}
@@ -298,32 +304,44 @@ def load_manufacturer_datasheets(path: Path) -> dict[str, str]:
     return {k: v for k, v in data.items() if not k.startswith("_")}
 
 
-def apply_manufacturer_datasheets(items: list, mapping: dict[str, str],
-                                  output_dir: Path) -> list[str]:
-    """Pone el PDF del fabricante como "Ficha Técnica" según MARCA / MODELO.
+def datasheet_entry(valor) -> tuple[str, str]:
+    """Valor del mapa → (ruta del PDF, etiqueta del botón)."""
+    if isinstance(valor, dict):
+        return valor["archivo"], valor.get("etiqueta") or DEFAULT_DATASHEET_LABEL
+    return valor, DEFAULT_DATASHEET_LABEL
 
-    El enlace que ya traiga la plantilla gana. Si el PDF no está en
-    `output_dir`, no se pone el botón. Devuelve los avisos (PDF faltante,
-    modelo que no aparece en ningún TAG: la ficha cambió de texto).
+
+def apply_manufacturer_datasheets(items: list, mapping: dict,
+                                  output_dir: Path) -> list[str]:
+    """Pone el PDF del fabricante como "Ficha Técnica" según TAG o MARCA / MODELO.
+
+    Gana, en orden: el enlace que ya traiga la plantilla, la clave por TAG y la
+    clave por MARCA / MODELO. Si el PDF no está en `output_dir`, no se pone el
+    botón. Devuelve los avisos (PDF faltante, clave que no corresponde a ningún
+    TAG: la ficha cambió de texto o el TAG se renombró).
     """
     avisos = []
     usados: set[str] = set()
-    por_modelo = {normalize_model(k): (k, v) for k, v in mapping.items()}
-    for key, rel in mapping.items():
+    por_modelo = {normalize_model(k): k for k in mapping}
+    for key, valor in mapping.items():
+        rel, _ = datasheet_entry(valor)
         if not (output_dir / rel).is_file():
             avisos.append(f"⚠️ Ficha del fabricante no encontrada: {rel} ({key})")
     for it in items:
+        key = it.tag if it.tag in mapping else None
         modelo = it.properties.get(MODEL_COLUMN)
-        if not modelo or normalize_model(modelo) not in por_modelo:
+        if key is None and modelo:
+            key = por_modelo.get(normalize_model(modelo))
+        if key is None:
             continue
-        key, rel = por_modelo[normalize_model(modelo)]
         usados.add(key)
+        rel, etiqueta = datasheet_entry(mapping[key])
         if not it.ficha_tecnica_url and (output_dir / rel).is_file():
             it.ficha_tecnica_url = rel
-            it.ficha_fabricante = True
+            it.ficha_etiqueta = etiqueta
     for key in mapping:
         if key not in usados:
-            avisos.append(f"⚠️ Ningún TAG tiene MARCA / MODELO = '{key}' (fichas_fabricante.json)")
+            avisos.append(f"⚠️ Ningún TAG corresponde a '{key}' (fichas_fabricante.json)")
     return avisos
 
 
@@ -893,8 +911,7 @@ def render_item_page(item: Item) -> str:
                 ficha_href = "../" + ficha_href  # PDF propio: ruta desde la raíz del sitio
             parts.append(
                 f'<li><a class="link-btn" href="{h(ficha_href)}" '
-                f'target="_blank" rel="noopener">📄 Ficha técnica'
-                f'{" del fabricante" if item.ficha_fabricante else ""} ↗</a></li>'
+                f'target="_blank" rel="noopener">📄 {h(item.ficha_etiqueta or "Ficha técnica")} ↗</a></li>'
             )
         if item.curva_url:
             parts.append(

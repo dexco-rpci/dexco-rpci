@@ -1,5 +1,5 @@
 {
-  "_nota": "Botón 'Ficha Técnica' por MARCA / MODELO (texto de la ficha; ignora mayúsculas y espacios). PDF del fabricante en docs/assets/fabricante/. Verificados 2026-12-22 contra el modelo impreso en cada PDF; ninguno trae precios. El de Alfa Laval trae aviso de propiedad intelectual (ver _nota_alfa_laval).",
+  "_nota": "Botón 'Ficha Técnica' por MARCA / MODELO (texto de la ficha; ignora mayúsculas y espacios) o por TAG exacto (gana el TAG). Valor: ruta bajo docs/ o {archivo, etiqueta}. Cada PDF revisado contra el modelo impreso; ninguno trae precios.",
   "Barnes / AE 3 50": "assets/fabricante/barnes-ae-3-50-1D0385.pdf",
   "Barnes / AE 2 30": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
   "Tsurumi / 50NHC22.2 Rank 80": "assets/fabricante/tsurumi-serie-nh-50NHC22.2.pdf",
@@ -8,5 +8,28 @@
   "_nota_alfa_laval": "Especificación del ALDEC 28 (artículo 8070055567, 2-sep-2026) publicada por decisión del usuario (2026-12-22) pese al aviso de propiedad intelectual de Alfa Laval.",
   "Alfa Laval / ALDEC 28": "assets/fabricante/alfalaval-aldec-28-especificacion.pdf",
   "_nota_holly": "Plano Holly del 13-nov-2026 (coincide con la ficha y con la proforma final del 24-nov: entrada DN150, vibrador 0.3 kW). El plano OC-03843 del 27-nov dice DN125 y 0.12 kW: confirmar con Holly.",
-  "Wuxi Holly / HLSS-2000": "assets/fabricante/holly-hlss-2000-plano.pdf"
+  "Wuxi Holly / HLSS-2000": "assets/fabricante/holly-hlss-2000-plano.pdf",
+  "_nota_web": "Descargados el 2026-12-22 del servidor oficial de Endress+Hauser (bdih-download.endress.com), en español: TI01796FES 04.25 (FMR20B), TI00123RES 23.25 (TMR31), TI00444CES 29.25 (CM442).",
+  "Endress+Hauser / Micropilot FMR20B": "assets/fabricante/eh-micropilot-fmr20b-ti-es.pdf",
+  "Endress+Hauser / Easytemp TMR31": "assets/fabricante/eh-easytemp-tmr31-ti-es.pdf",
+  "_nota_ait": "100-AIT-03 no tiene MARCA / MODELO; su ficha dice TRANSMISOR: Endress+Hauser Liquiline CM442 (CM442-AAM2A2F011A).",
+  "100-AIT-03": {
+    "archivo": "assets/fabricante/eh-liquiline-cm442-ti-es.pdf",
+    "etiqueta": "Ficha técnica del transmisor"
+  },
+  "_nota_proton": "Plano de conjunto Protón 104710-0-001 rev 0 (26-nov-2026), publicado por decisión del usuario (2026-12-22) pese al aviso de propiedad intelectual de Industrias Protón.",
+  "Protón / PF 200 OG21": "assets/fabricante/proton-pf200-og-conjunto-general.pdf",
+  "_nota_tanques": "Tanques a medida (Solufibras): planos propios de Proyectos con Ingeniería, versión D rev 1 aprobada para construcción (3-dic-2026); publicados por decisión del usuario.",
+  "100-TK-01": {
+    "archivo": "assets/planos/NP00044-01M-100-TK-01.pdf",
+    "etiqueta": "Plano del tanque"
+  },
+  "100-TK-04": {
+    "archivo": "assets/planos/NP00044-02M-100-TK-04.pdf",
+    "etiqueta": "Plano del tanque"
+  },
+  "100-TK-05": {
+    "archivo": "assets/planos/NP00044-03M-100-TK-05.pdf",
+    "etiqueta": "Plano del tanque"
+  }
 }

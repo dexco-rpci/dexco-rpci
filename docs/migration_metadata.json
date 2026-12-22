@@ -1,6 +1,6 @@
 {
   "source": "plantilla_sitio.xlsx",
-  "generated_at": "2026-12-22T17:45:52.009498",
+  "generated_at": "2026-12-22T17:59:26.065956",
   "source_version": "2026-12-22T21:34:10.452505+00:00",
   "fichas_version": "",
   "logo_version": "",
@@ -68,7 +68,7 @@
         "AGITACIÓN": "100-MX-01",
         "FABRICANTE": "Solufibras"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/planos/NP00044-01M-100-TK-01.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -219,7 +219,7 @@
         "AGITACIÓN": "100-MX-04 / 100-MX-05",
         "FABRICANTE": "Solufibras"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/planos/NP00044-02M-100-TK-04.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -249,7 +249,7 @@
         "AGITACIÓN": "100-MX-04 / 100-MX-05",
         "FABRICANTE": "Solufibras"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/planos/NP00044-03M-100-TK-05.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -552,7 +552,7 @@
         "MOTOR": "10 HP, 3~220/440 V, 60 Hz, TEFC IP55, IE3, apto para VFD",
         "DISTRIBUCIÓN": "Tubería en acero inoxidable, boquillas PP, 0.7 bar"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/proton-pf200-og-conjunto-general.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -607,7 +607,7 @@
         "CONFIGURACIÓN": "Bluetooth (app SmartBlue) o HART",
         "CONEXIÓN ELÉCTRICA": "Cable preinstalado; grado de protección IP66 / IP68"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/eh-micropilot-fmr20b-ti-es.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -634,7 +634,7 @@
         "CONFIGURACIÓN": "Bluetooth (app SmartBlue) o HART",
         "CONEXIÓN ELÉCTRICA": "Cable preinstalado; grado de protección IP66 / IP68"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/eh-micropilot-fmr20b-ti-es.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -661,7 +661,7 @@
         "CONFIGURACIÓN": "Bluetooth (app SmartBlue) o HART",
         "CONEXIÓN ELÉCTRICA": "Cable preinstalado; grado de protección IP66 / IP68"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/eh-micropilot-fmr20b-ti-es.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -688,7 +688,7 @@
         "CONFIGURACIÓN": "Bluetooth (app SmartBlue) o HART",
         "CONEXIÓN ELÉCTRICA": "Cable preinstalado; grado de protección IP66 / IP68"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/eh-micropilot-fmr20b-ti-es.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -738,7 +738,7 @@
         "PORTASENSOR": "Flexdip CYA112 de inmersión, en PVC, recto, adaptador NPT 3/4",
         "CABLE": "Memosens CYK10, 10 m"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/eh-liquiline-cm442-ti-es.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -762,7 +762,7 @@
         "CONEXIÓN ELÉCTRICA": "Conector M12",
         "GRADO DE PROTECCIÓN": "IP66 / IP67"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/eh-easytemp-tmr31-ti-es.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -786,7 +786,7 @@
         "CONEXIÓN ELÉCTRICA": "Conector M12",
         "GRADO DE PROTECCIÓN": "IP66 / IP67"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/eh-easytemp-tmr31-ti-es.pdf",
       "curva_url": null,
       "resources": {}
     },
