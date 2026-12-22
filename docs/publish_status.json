@@ -1,0 +1,34 @@
+{
+  "version": "2026-12-22T21:34:10.452505+00:00",
+  "ok": true,
+  "at": "2026-12-22T21:47:45+00:00",
+  "tags": 37,
+  "categories": {
+    "EQUIPOS": 15,
+    "INSTRUMENTOS": 19,
+    "TANQUES": 3
+  },
+  "warnings": [],
+  "log": [
+    "📷 1 fotos tomadas desde el celular.",
+    "   🌐 site_url derivada del git remote: https://dexco-rpci.github.io/dexco-rpci/",
+    "🎨 Tema cargado de site_config.json",
+    "📖 Leyendo: plantilla_sitio.xlsx",
+    "   📷 37 TAGs con imágenes cargadas del manifest",
+    "📖 Leyendo recursos: /home/runner/work/dexco-rpci/dexco-rpci/TAG_RESOURCES.xlsx",
+    "   🔗 0 TAGs con recursos cargados (0 enlaces)",
+    "   37 TAGs cargados, 94 propiedades posibles",
+    "🏗️  Generando sitio en: docs",
+    "   ✅ styles.css + script.js + .nojekyll + assets/icons/generic-image.svg",
+    "   ✅ index.html",
+    "   ✅ mantenimientos.html",
+    "   ✅ admin/ (administración web)",
+    "   ✅ equipos/ (15 páginas)",
+    "   ✅ instrumentos/ (19 páginas)",
+    "   ✅ tanques/ (3 páginas)",
+    "   ✅ README.md + migration_metadata.json + search-index.{json,js} + urls.txt",
+    "",
+    "✅ 37 TAGs publicados en docs/",
+    "   Por categoría: EQUIPOS=15, INSTRUMENTOS=19, TANQUES=3"
+  ]
+}
