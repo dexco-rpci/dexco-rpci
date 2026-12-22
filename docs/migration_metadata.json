@@ -1,6 +1,6 @@
 {
   "source": "plantilla_sitio.xlsx",
-  "generated_at": "2026-12-22T17:01:02.463440",
+  "generated_at": "2026-12-22T17:27:02.387260",
   "source_version": "2026-12-22T21:34:10.452505+00:00",
   "fichas_version": "",
   "logo_version": "",
@@ -521,7 +521,7 @@
         "DIMENSIONES L x A x H (m)": "3.3 x 0.8 x 1.3",
         "CONTROL": "Tablero Alfa Laval con PLC Siemens y VFD"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/alfalaval-aldec-28-especificacion.pdf",
       "curva_url": null,
       "resources": {}
     },

@@ -1,8 +1,10 @@
 {
-  "_nota": "Botón 'Ficha Técnica' por MARCA / MODELO (texto de la ficha; ignora mayúsculas y espacios). PDF del fabricante en docs/assets/fabricante/. Verificados 2026-12-22 contra el modelo impreso en cada PDF; sin precios ni avisos de confidencialidad.",
+  "_nota": "Botón 'Ficha Técnica' por MARCA / MODELO (texto de la ficha; ignora mayúsculas y espacios). PDF del fabricante en docs/assets/fabricante/. Verificados 2026-12-22 contra el modelo impreso en cada PDF; ninguno trae precios. El de Alfa Laval trae aviso de propiedad intelectual (ver _nota_alfa_laval).",
   "Barnes / AE 3 50": "assets/fabricante/barnes-ae-3-50-1D0385.pdf",
   "Barnes / AE 2 30": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
   "Tsurumi / 50NHC22.2 Rank 80": "assets/fabricante/tsurumi-serie-nh-50NHC22.2.pdf",
   "Endress+Hauser / Proline Promag P 300": "assets/fabricante/eh-promag-p300.pdf",
-  "Endress+Hauser / Cerabar PMC51B": "assets/fabricante/eh-cerabar-pmc51b.pdf"
+  "Endress+Hauser / Cerabar PMC51B": "assets/fabricante/eh-cerabar-pmc51b.pdf",
+  "_nota_alfa_laval": "Especificación del ALDEC 28 (artículo 8070055567, 2-sep-2026) publicada por decisión del usuario (2026-12-22) pese al aviso de propiedad intelectual de Alfa Laval.",
+  "Alfa Laval / ALDEC 28": "assets/fabricante/alfalaval-aldec-28-especificacion.pdf"
 }
