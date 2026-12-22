@@ -3,6 +3,8 @@
 Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase) para **DEXCO Mejoras PTAR**, partiendo del proyecto de **FANALCA** (`fanalca-rpci/fanalca-rpci`).
 
 > **Documento vivo.** Se escribe mientras se monta FANALCA (noviembre 2026). Lo marcado **✅ validado** ya se hizo de punta a punta en FANALCA; lo marcado **⏳** todavía no, y mientras tanto se sigue la parte equivalente de [INSTRUCTIVO_NUEVO_PROYECTO.md](INSTRUCTIVO_NUEVO_PROYECTO.md).
+>
+> **🆕 DEXCO (2026-12-22).** Lo aprendido al montar DEXCO está marcado **🆕 DEXCO** en cada parte y resumido en [Problemas encontrados en DEXCO](#problemas-encontrados-en-dexco). **Para la próxima planta, partir del código de DEXCO (`dexco-rpci/dexco-rpci`), no del de FANALCA:** trae el convertidor para varios Excel, el título de la ficha y la migración de permisos de Supabase que los proyectos nuevos necesitan.
 
 **Cómo usarlo:** abrir Claude Code en la carpeta del proyecto nuevo y escribir:
 
@@ -20,13 +22,13 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 | 2 | Revisar herramientas y avisar lo que falte (CLI Supabase **completa**, `gh`, sesiones) | Claude | 1 |
 | 3 | Clonar el código de FANALCA sin `.git`, `git init -b master` | Claude | 2 |
 | 4 | `gh auth login` y `supabase login` con las cuentas de DEXCO | **Usuario** (abre navegador) | 3 |
-| 5 | Quitar datos de FANALCA (Excel, fichas, fotos, `assets/fichas/`, logos, `TAG_RESOURCES.xlsx`) y reemplazar URLs | Claude | 4 |
-| 6 | Buscar el **Excel** de fichas (no los PDF), revisar hojas y convertir | Claude | 5 |
+| 5 | Quitar datos de FANALCA (Excel, fichas, fotos, `assets/fichas/`, logos, `TAG_RESOURCES.xlsx`, **`.mcp.json` y el bloque `supabase` de `site_config.json`** 🆕) y reemplazar URLs | Claude | 4 |
+| 6 | Buscar el **Excel** de fichas (no los PDF; **puede haber más de uno** 🆕), revisar hojas y **celdas TAG N°**, y convertir | Claude | 5 |
 | 7 | Logo y colores desde la web del cliente; logo **a color** para el QR (`LogoQR.png`) | Claude | 6, 9.6 |
 | 8 | `site_config.json`, `git remote`, generar, revisar a 360/390 px | Claude | 6 |
-| 9 | Crear repo, push, activar Pages; comprobar Actions | Claude (con confirmación) | 7, 10 |
-| 10 | `supabase link` (pide contraseña) | **Usuario** | 8.1 |
-| 11 | `supabase db push --linked --yes` (todas las migraciones) + `functions deploy admin-users --use-api` + sembrar `site_settings` | Claude | 8.1, 9.6 |
+| 9 | Comprobar el **nombre exacto** de la cuenta (`gh api user --jq .login`) 🆕; crear repo, push, **pausar `site-sync`** 🆕, activar Pages; comprobar Actions | Claude (con confirmación) | 7, 10 |
+| 10 | `supabase login` (cuenta de la planta) + `supabase link` (pide contraseña) | **Usuario** | 8.1 |
+| 11 | `supabase db push --linked --yes` (todas las migraciones, **incluida la de permisos** 🆕) + **comprobar permisos de `anon`** 🆕 + `functions deploy admin-users --use-api` + sembrar `site_settings` + **reactivar `site-sync`** 🆕 | Claude | 8.1, 9.6 |
 | 12 | Cerrar auto-registro; crear usuario oficina **y al menos un técnico** con su perfil | **Usuario** + Claude | 8.2 |
 | 13 | **Fichas PDF por TAG y manuales** del fabricante (solo enlaces verificados) | Claude | 9.6 ⚠️ |
 | 14 | Desde `/admin/`: 📥 Importar rutinas base → 🪄 Auto-asignar → revisar (con el **régimen de los pares A/B**); luego **rutinas incluidas** (`dexco_rutinas_incluidas.sql`) | **Usuario** (celular) o Claude | 9.4, 9.6, 9.7 |
@@ -69,6 +71,10 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 
 **Comprobar la anon key** antes de usarla: el payload del JWT (segunda parte, base64) debe decir `"ref":"<project ref>"` y `"role":"anon"`. Si el `ref` no coincide con la URL, el login falla con "Invalid API key".
 
+**🆕 DEXCO — comprobar el nombre real de la cuenta de GitHub** apenas el usuario la cree: `gh api user --jq .login`. En DEXCO se creó `dexcor-rpci` (con "r") cuando el usuario dijo `dexco-rpci`; el nombre va impreso en **todos los QR** (`<cuenta>.github.io/<repo>`). Si hay error, se corrige **antes** de crear el repo: GitHub → Settings → Account → Change username (el token sigue sirviendo; `gh` muestra el nombre viejo hasta `gh auth logout --user <viejo>` + `gh auth login`).
+
+**🆕 DEXCO — buscar los datos antes de preguntar.** La carpeta del proyecto estaba en `D:\Proyectos con Ingenieria SAS\Proyectos - General\` (varias carpetas con el nombre del cliente: elegir la que tenga `INGENIERIA\2. Fichas téc` con `.xlsm`; el `INGENIERIA\NP000xx_Entregables_Ingenieria.md` dice qué es cada archivo y qué está pendiente). Proponer la ruta encontrada en la pregunta en vez de pedirla en blanco.
+
 ---
 
 ## Parte 1 — Herramientas: qué tiene que haber en el laptop
@@ -101,6 +107,17 @@ supabase link --help | head -3
 
 Claude no tiene permiso para editar `~/.bashrc`: esa línea la agrega el usuario.
 
+**🆕 DEXCO — el lanzador suelto sigue ganando en el PATH.** En este laptop hay una copia del lanzador en `~/.local/bin/supabase` (sin `supabase-go` al lado) y `~/.local/bin` va **antes** que `~/.local/share/supabase` en el PATH (`which -a supabase`). `supabase link --help` funciona igual, así que el chequeo de arriba no lo detecta. Correr todo lo de Supabase con el paquete completo adelante:
+
+```bash
+export PATH="$HOME/.local/share/supabase:$PATH"        # Claude, en cada comando
+PATH="$HOME/.local/share/supabase:$PATH" ./setup_supabase_planta.sh <ref>   # usuario
+```
+
+Con eso, en DEXCO el script hizo `link` **y** `db push` completos (las 18 migraciones) a la primera.
+
+**🆕 DEXCO — una sola sesión de Supabase por laptop.** `supabase login` reemplaza la sesión anterior (en DEXCO seguía la de FANALCA). Antes de **cualquier** comando contra la nube: `supabase projects list` debe mostrar **solo** el ref de la planta y `cat supabase/.temp/project-ref` debe ser ese ref. Las otras plantas siguen vivas en producción: un comando con la sesión o el ref equivocado les pega a ellas.
+
 **MCPs (conectores de Claude):**
 
 | MCP | Estado en FANALCA | Qué hacer en DEXCO |
@@ -130,6 +147,10 @@ rm -rf ~/qr-base-tmp
 - Trabajar siempre en el disco de WSL (`~/…`), **nunca** en `/mnt/c` o `/mnt/d`.
 
 **Comprobar:** `ls` muestra `gui.py`, `excel_migrator.py`, `supabase/`, `sabana_base.xlsx`; `git remote -v` vacío.
+
+**🆕 DEXCO:**
+- Los `INSTRUCTIVO_*.md` también vienen en el repo: si ya están en la carpeta nueva, compararlos (`cmp`) antes del `rsync` para no pisar una versión más nueva.
+- El clon trae **`.mcp.json` con el ref de Supabase de la planta anterior**: borrarlo de inmediato (se rehace en la Parte 8 con el ref nuevo) para que ninguna herramienta toque la base de la otra planta.
 
 ---
 
@@ -178,6 +199,8 @@ find "$P" -name "*:Zone.Identifier" -not -path "$P/.git/*" -delete
 ```
 
 **No borrar** `sabana_base.xlsx` ni `docs/assets/logos/LogoRPCI.png`.
+
+**🆕 DEXCO — borrar también** `docs/assets/fichas/` (PDF de la planta anterior), `docs/assets/logos/LogoQR.png`, `docs/publish_status.json` y `.mcp.json`. Y **vaciar ya el bloque `supabase` de `site_config.json`** (`"url": ""`, `"anon_key": ""`) hasta tener el de la planta nueva: si se genera el sitio con el bloque viejo, el sitio nuevo lee y escribe en la base de la otra planta.
 
 Reemplazar la URL y nombres (cambiar `<cuenta>/<repo>`):
 
@@ -231,6 +254,16 @@ Si se reconvierte después de cambiar cómo se separan los TAGs, borrar las carp
 
 **Comprobar:** TAGs por categoría y "N TAGs con imágenes". FANALCA: 13 hojas → 15 TAGs (9 equipos, 6 tanques).
 
+### 5.4 🆕 DEXCO — lo que cambió (ya está en el código de DEXCO)
+
+- **Varios Excel:** DEXCO entrega uno de **Equipos** y otro de **Instrumentos**. Se convierten juntos: `python3 convert_fichas_to_template.py "<equipos>.xlsm" "<instrumentos>.xlsm"`. Un TAG repetido entre archivos queda con la primera ficha y avisa ⚠️. (Pendiente: la subida desde el celular en 🌐 Sitio todavía acepta un solo Excel.)
+- **Los TAGs salen de la celda "TAG N°"** de cada ficha, no del nombre de la hoja (el nombre solo se usa si no hay celda). En DEXCO el nombre de la hoja mentía: `100-P-04-05-06` eran **6** bombas (04/05/06 A y B), `100-PI` eran **8** manómetros, `100-LT-010 a 013` eran 4. Reglas: salto de línea, `·` y ` / ` separan TAGs; `A/B` pegado es un par; un TAG de **otro tipo** en la misma celda es alias del mismo aparato y se descarta (`100-FIT-03 / 100-FQI-03` → `100-FIT-03`).
+- **Leer los avisos ⚠️ del convertidor:** avisa si la celda no corresponde al nombre de la hoja. En DEXCO la hoja `100-XV-01` decía `100-SV-001`; el usuario confirmó `100-XV-01` y se corrigió en `xl/sharedStrings.xml` del `.xlsm` (a nivel de zip, sin perder imágenes ni macros). Esa corrección hay que llevarla también al Excel original en `D:` antes de re-exportar los PDF.
+- **Tipos nuevos:** `SD` = decantador centrífugo → **EQUIPOS** (en FANALCA iba a TANQUES), `TW` torre de enfriamiento → EQUIPOS, `XV`, `TT`, `PI`, `HS` → INSTRUMENTOS. Tipo nuevo fuera de la lista: preguntar qué equipo es (la fila del título de la ficha lo dice) y agregarlo.
+- **Título de la ficha** (el texto de la fila de la revisión: "TAMIZ ESTÁTICO TIPO J", "BOMBA DE AGUA"…) va a la columna Título y ya no aparece como propiedad suelta. El sitio, el admin y las **T-Card** lo usan como "servicio" cuando existe: en DEXCO el SERVICIO era igual en las 37 fichas ("Pretratamiento de agua residual no doméstica").
+- **Pares A/B en las fichas:** buscar "funcionamiento y Standby" en *Nº DE UNIDADES*: dice el régimen (en DEXCO: titular A + reserva B en los cuatro pares). Así no hay que preguntarlo a ciegas (dato 9).
+- Resultado DEXCO: 18 hojas en 2 Excel → **37 TAGs** (15 equipos, 19 instrumentos, 3 tanques), todos con imagen.
+
 ---
 
 ## Parte 6 — Apariencia y generar el sitio ✅ validado
@@ -243,6 +276,17 @@ grep -oiE '<img[^>]*logo[^>]*>' /tmp/<scratch>/index.html     # buscar class="cu
 ```
 
 Las webs WordPress suelen tener versiones blanco / blanco-azul / color. **Para el banner (fondo oscuro) usar la versión con texto blanco.** Guardar como `docs/assets/logos/LogoCliente.png` (y las otras como `LogoCliente_<variante>.png`). Poner `logos.right_href` = web del cliente.
+
+**🆕 DEXCO — web que bloquea a `curl` (Akamai: 403 "Access Denied").** La página sale con encabezados de navegador; los archivos sueltos (logo, CSS) además necesitan `Referer` y `Sec-Fetch-*`:
+
+```bash
+UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+curl -sL --compressed -A "$UA" -H "Accept: text/html" -H "Accept-Language: es-CO,es;q=0.9" https://<web>/ -o index.html
+curl -s --compressed -A "$UA" -H "Accept: image/svg+xml,image/*,*/*;q=0.8" -H "Referer: https://<web>/" \
+     -H "Sec-Fetch-Dest: image" -H "Sec-Fetch-Mode: no-cors" -H "Sec-Fetch-Site: same-origin" <url-del-logo> -o logo.svg
+```
+
+**Logo en SVG de un solo color** (Dexco: `#282828`): no hay `rsvg-convert` ni `cairosvg`; se pasa a PNG con el Chromium headless. Cambiar el `fill` (blanco para el banner, oscuro para `LogoQR.png`), agrandar `width/height` ×5, `--default-background-color=00000000 --screenshot`, y recortar con PIL al `getbbox()` del canal alfa + margen. Los colores del tema salen del CSS de la web (`grep -oiE '#[0-9a-f]{6}'` y contar), no del logo, cuando el logo es monocromo.
 
 ### 6.2 Colores desde el logo
 
@@ -299,6 +343,11 @@ Los emojis salen como cuadros vacíos en el headless (no tiene la fuente); en ce
 6. Pages: `gh api -X POST repos/<cuenta>/<repo>/pages -f "source[branch]=master" -f "source[path]=/docs"`.
 7. Comprobar con la Parte 10.
 
+**🆕 DEXCO:**
+- Antes del push: `[ "$(gh api user --jq .login)" = "<cuenta>" ]` (el token activo, no la etiqueta de `gh auth status`) y `git config user.email` = Gmail de la planta.
+- **Pausar `site-sync` apenas termine el primer push:** corre cada 15 min y falla mientras no existan la tabla `site_settings` y sus permisos (Parte 8), con un correo de error por corrida. `gh workflow disable site-sync.yml -R <cuenta>/<repo>`: justo después del push responde 404 porque GitHub tarda unos segundos en registrar los workflows; reintentar cada 5 s. Se reactiva en la Parte 8 (`gh workflow enable`).
+- El Excel fuente de las fichas (`.xlsm`) y los documentos de mantenimiento quedaron **fuera de git** por decisión del usuario (`.gitignore`): el sitio no los necesita, ya sube `plantilla_sitio.xlsx` y las fotos.
+
 ---
 
 ## Parte 8 — Supabase ⏳ en curso en FANALCA
@@ -334,6 +383,25 @@ supabase db query --linked "select
 ```
 
 Esperado: `tablas 10`, `vistas 3`, `bucket 1`. ✅ Validado en FANALCA (2026-11-17).
+
+**🆕 DEXCO — ⚠️ permisos: los proyectos nuevos de Supabase ya no exponen las tablas.** Con todo lo de arriba en verde, el sitio igual fallaba: `curl …/rest/v1/site_settings` con la anon key → `42501 permission denied for table site_settings`. Causa: los proyectos nuevos (DEXCO, creado 2026-12-22) ya no dan permisos por defecto a `anon` / `authenticated` / `service_role` sobre las tablas de `public` (FANALCA sí los tiene). Las migraciones se escribieron con el modelo anterior (todo concedido y RLS como barrera, con `revoke` puntuales), así que quedaron **16 tablas sin SELECT, ni siquiera para `service_role`**: fallaban el sitio, el admin, `site-sync`, la Edge Function `admin-users` y los respaldos.
+
+Arreglo (ya está en el código de DEXCO): migración `20261222120000_permisos_data_api.sql`, que deja los permisos de FANALCA y re-aplica los `revoke`. Es idempotente: en un proyecto viejo no cambia nada. Sale sola con el `db push`. **Comprobar siempre después del push:**
+
+```bash
+supabase db query --linked "select
+  (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not has_table_privilege('anon', c.oid, 'SELECT')) sin_select_anon,
+  (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not has_table_privilege('service_role', c.oid, 'SELECT')) sin_select_service_role,
+  has_table_privilege('anon','public.site_settings','INSERT') anon_inserta_site_settings,
+  has_function_privilege('anon','public.create_maintenance_record(jsonb, uuid[])','EXECUTE') anon_ejecuta_create_record"
+curl -s "https://<ref>.supabase.co/rest/v1/site_settings?select=id" -H "apikey: <anon>" -H "Authorization: Bearer <anon>"
+```
+
+Esperado: `0`, `0`, `false`, `false`, y el `curl` devuelve `[]` o `[{"id":1}]`, no `42501`. Se validó en DEXCO primero dentro de `begin … rollback` (el método de 9.7 paso 3) y luego con `db push`.
+
+**🆕 DEXCO — auto-registro abierto por defecto.** `curl …/auth/v1/settings -H "apikey: <anon>"` → `"disable_signup": false`. Lo cierra el usuario en el panel (Authentication → Sign In / Providers → desactivar *Allow new users to sign up*) **antes** de crear usuarios.
+
+**🆕 DEXCO — `.mcp.json`** con el ref nuevo: `{"mcpServers":{"supabase":{"type":"http","url":"https://mcp.supabase.com/mcp?project_ref=<ref>&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks"}}}`. Se commitea (el ref es público).
 
 ### 8.2 Resto ⏳
 
@@ -416,6 +484,10 @@ on conflict (id) do nothing;
 ```
 
 y generar el sitio una vez con `SITE_SOURCE_VERSION=<version de esa fila en formato REST>` para que el Action no regenere de entrada (ver cómo en la sesión de FANALCA: `curl …/rest/v1/site_settings?select=version`). Verificar con `gh workflow run site-sync.yml` → "Sin cambios".
+
+**🆕 DEXCO — validado así (2026-12-22):** `insert … returning version` → `curl …/rest/v1/site_settings?select=version` (formato REST: `2026-12-22T20:56:49.17816+00:00`, distinto del que muestra `db query`) → `SITE_SOURCE_VERSION="<eso>" python3 excel_migrator.py plantilla_sitio.xlsx docs/` → commit + push → `gh workflow enable site-sync.yml` → `gh workflow run site-sync.yml` → "✅ Sin cambios desde la administración web". El `curl` solo funciona después de la migración de permisos (Parte 8.1).
+
+**🆕 DEXCO — PDF de las fichas más viejos que el Excel.** Antes de copiarlos a `docs/assets/fichas/`, comparar fechas (PDF del 14–16 nov contra Excel del 22–25 nov en DEXCO) y leer el `Entregables_Ingenieria.md` del proyecto, que lista los "re-exportar pendiente". El TAG impreso se lee con `pypdf`, pero que coincida no garantiza que el contenido esté al día: en DEXCO el PDF de 100-MX-01 decía 4 kW / 5.4 HP y el Excel ya decía 5 HP. Se publican solo después de que el usuario re-exporte desde el Excel. Los nombres de los PDF (`NP000xx Ficha Tecnica <hoja>.pdf`) coinciden con el nombre de la hoja: se reparten por TAG con el `sheet_tags` que devuelve `read_workbook()`.
 
 **Fuera a propósito:** la agenda completa (calendario). La programación sí existe desde la ficha (📅 Programar visita, 9.7). `gui.py` queda solo como respaldo.
 
@@ -581,3 +653,26 @@ Un mes después de publicado, FANALCA tenía todo funcionando pero **sin uso**: 
 | Commits firmados con el correo personal | `user.email` global | `git config user.email` local (Parte 3.1) |
 | Documentos del cliente subidos sin querer | `git add -A` sin revisar | Mirar `git status` completo antes de cada commit |
 | Las fichas pierden los botones de documentos tras regenerar en local | El Action no guardaba `TAG_RESOURCES.xlsx` (un `git add` con varios archivos fallaba si faltaba uno) | Arreglado en `site-sync.yml` (agrega archivo por archivo). Antes de regenerar en local: `git pull`; si falta `TAG_RESOURCES.xlsx`, rearmarlo desde la base con `site_sync.write_resources_xlsx(site_sync.merge_resources({}, filas_de_tag_resources), …)` |
+
+## Problemas encontrados en DEXCO
+
+Montaje del 2026-12-22. El detalle está en cada parte, marcado 🆕 DEXCO.
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| `permission denied for table site_settings` (42501) con la anon key; el sitio, el admin, `site-sync`, `admin-users` y los respaldos fallan | Los proyectos nuevos de Supabase no dan permisos por defecto en `public`; las migraciones los daban por sentados | Migración `20261222120000_permisos_data_api.sql` (en el código de DEXCO) + consulta de comprobación (Parte 8.1) |
+| Una hoja da 1 TAG y eran 6 (`100-P-04-05-06`), 8 (`100-PI`) o 4 (`100-LT-010 a 013`) | El convertidor leía solo el nombre de la hoja | Los TAGs salen de la celda "TAG N°" (Parte 5.4) |
+| La hoja dice `100-XV-01` y la celda `100-SV-001` | Error de digitación en la ficha | Aviso ⚠️ del convertidor; el usuario decide; corrección en `sharedStrings.xml` (también en el original de `D:`) |
+| Las fichas vienen en dos Excel (Equipos e Instrumentos) | El sistema asumía uno | `convert_fichas_to_template.py A.xlsm B.xlsm`. Pendiente: la subida desde el celular |
+| Las T-Card y el admin muestran el mismo texto en todos los equipos | SERVICIO igual en todas las fichas | El título de la ficha se usa como "servicio" (`Item.servicio`) |
+| Columnas sueltas "TAMIZ ESTÁTICO TIPO J: -" en las fichas del sitio | El título de la ficha se tomaba como propiedad | Título = texto de la fila de la revisión (Parte 5.4) |
+| Decantador centrífugo en TANQUES | `SD` mapeado a TANQUES (venía de D'Vida) | `SD` → EQUIPOS; también `TW`, `XV`, `TT`, `PI`, `HS` |
+| Fotos que no se extraen en un Excel guardado por otra herramienta | Rutas absolutas (`/xl/...`) en las relaciones del zip | `_resolve_target` las resuelve desde la raíz (con test) |
+| Cuenta de GitHub creada con otro nombre (`dexcor-rpci`) | Error al crearla | `gh api user --jq .login` antes del repo; renombrar en GitHub (Parte 0) |
+| `supabase projects list` muestra la otra planta | Una sola sesión del CLI por laptop | `supabase login` con la cuenta de la planta; comprobar el ref antes de cada comando (Parte 1) |
+| `link` / `db push` con el lanzador suelto | `~/.local/bin/supabase` va antes en el PATH | `PATH="$HOME/.local/share/supabase:$PATH"` (Parte 1) |
+| `site-sync` falla cada 15 min después del primer push | No existen `site_settings` ni sus permisos todavía | Pausar el workflow tras el push y reactivarlo en la Parte 8 (Parte 7) |
+| `gh workflow disable` → 404 justo después del push | GitHub tarda en registrar los workflows | Reintentar cada 5 s |
+| `curl` → 403 en la web del cliente | Akamai bloquea clientes que no parecen navegador | Encabezados de navegador + `Referer` (Parte 6.1) |
+| Logo solo en SVG y sin conversores | No hay `rsvg-convert` ni `cairosvg` | Chromium headless con fondo transparente (Parte 6.1) |
+| PDF de las fichas desactualizados | Se editó el Excel y no se re-exportaron los PDF | Comparar fechas y entregables; publicar solo tras re-exportar (Parte 9.6) |
