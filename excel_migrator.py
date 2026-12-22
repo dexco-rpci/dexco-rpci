@@ -13,6 +13,7 @@ Uso:
 import html
 import json
 import os
+import re
 import shutil
 import sys
 from dataclasses import dataclass, field
@@ -29,6 +30,7 @@ REPO_ROOT = Path(__file__).parent
 DEFAULT_INPUT = REPO_ROOT / "plantilla_sitio.xlsx"
 DEFAULT_OUTPUT = REPO_ROOT / "docs"
 TAG_RESOURCES_PATH = REPO_ROOT / "TAG_RESOURCES.xlsx"
+FICHAS_FABRICANTE_PATH = REPO_ROOT / "fichas_fabricante.json"
 SITE_CONFIG_PATH = REPO_ROOT / "site_config.json"
 
 # Tema por defecto (overrideable vía site_config.json -> "theme")
@@ -275,6 +277,54 @@ def build_theme_override_css(theme: dict) -> str:
 """
 
 
+MODEL_COLUMN = "MARCA / MODELO"
+
+
+def normalize_model(text: str) -> str:
+    """'Barnes / AE 2 30' y 'barnes/AE 2  30' cuentan como el mismo modelo."""
+    t = re.sub(r"\s*/\s*", " / ", str(text).strip().casefold())
+    return re.sub(r"\s+", " ", t)
+
+
+def load_manufacturer_datasheets(path: Path) -> dict[str, str]:
+    """Lee fichas_fabricante.json → {MARCA / MODELO: ruta del PDF bajo docs/}.
+
+    Las claves que empiezan con "_" son notas. Si el archivo no existe → {}.
+    """
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+def apply_manufacturer_datasheets(items: list, mapping: dict[str, str],
+                                  output_dir: Path) -> list[str]:
+    """Pone el PDF del fabricante como "Ficha Técnica" según MARCA / MODELO.
+
+    El enlace que ya traiga la plantilla gana. Si el PDF no está en
+    `output_dir`, no se pone el botón. Devuelve los avisos (PDF faltante,
+    modelo que no aparece en ningún TAG: la ficha cambió de texto).
+    """
+    avisos = []
+    usados: set[str] = set()
+    por_modelo = {normalize_model(k): (k, v) for k, v in mapping.items()}
+    for key, rel in mapping.items():
+        if not (output_dir / rel).is_file():
+            avisos.append(f"⚠️ Ficha del fabricante no encontrada: {rel} ({key})")
+    for it in items:
+        modelo = it.properties.get(MODEL_COLUMN)
+        if not modelo or normalize_model(modelo) not in por_modelo:
+            continue
+        key, rel = por_modelo[normalize_model(modelo)]
+        usados.add(key)
+        if not it.ficha_tecnica_url and (output_dir / rel).is_file():
+            it.ficha_tecnica_url = rel
+    for key in mapping:
+        if key not in usados:
+            avisos.append(f"⚠️ Ningún TAG tiene MARCA / MODELO = '{key}' (fichas_fabricante.json)")
+    return avisos
+
+
 def load_tag_resources(xlsx_path: Path) -> dict[str, dict[str, str]]:
     """Lee TAG_RESOURCES.xlsx → {TAG_ID: {col_name: url}}.
 
@@ -390,6 +440,14 @@ def load_items(xlsx_path: Path, output_dir: Path = DEFAULT_OUTPUT) -> tuple[list
     for it in items:
         if it.tag in resources_by_tag:
             it.resources = resources_by_tag[it.tag]
+
+    # Ficha del fabricante por MARCA / MODELO (fichas_fabricante.json)
+    datasheets = load_manufacturer_datasheets(FICHAS_FABRICANTE_PATH)
+    for aviso in apply_manufacturer_datasheets(items, datasheets, output_dir):
+        print(f"   {aviso}")
+    if datasheets:
+        n = sum(1 for it in items if it.ficha_tecnica_url)
+        print(f"   📄 {n} TAGs con botón Ficha Técnica")
 
     print(f"   {len(items)} TAGs cargados, {len(prop_columns)} propiedades posibles")
     return items, prop_columns
@@ -811,8 +869,11 @@ def render_item_page(item: Item) -> str:
         parts.append('<h2>Documentos y enlaces</h2>')
         parts.append('<ul class="link-list">')
         if item.ficha_tecnica_url:
+            ficha_href = item.ficha_tecnica_url
+            if not re.match(r"^(https?:)?/", ficha_href):
+                ficha_href = "../" + ficha_href  # PDF propio: ruta desde la raíz del sitio
             parts.append(
-                f'<li><a class="link-btn" href="{h(item.ficha_tecnica_url)}" '
+                f'<li><a class="link-btn" href="{h(ficha_href)}" '
                 f'target="_blank" rel="noopener">Ficha Técnica ↗</a></li>'
             )
         if item.curva_url:

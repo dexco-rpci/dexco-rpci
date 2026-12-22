@@ -1,6 +1,6 @@
 {
   "source": "plantilla_sitio.xlsx",
-  "generated_at": "2026-12-22T21:47:47.159315",
+  "generated_at": "2026-12-22T17:01:02.463440",
   "source_version": "2026-12-22T21:34:10.452505+00:00",
   "fichas_version": "",
   "logo_version": "",
@@ -127,7 +127,7 @@
         "POTENCIA (HP)": "5",
         "SUCCIÓN x DESCARGA": "3\" x 3\" NPT"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/barnes-ae-3-50-1D0385.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -158,7 +158,7 @@
         "POTENCIA (HP)": "5",
         "SUCCIÓN x DESCARGA": "3\" x 3\" NPT"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/barnes-ae-3-50-1D0385.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -189,7 +189,7 @@
         "POTENCIA (HP)": "2.95 (2.2 kW)",
         "DESCARGA (mm)": "50"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/tsurumi-serie-nh-50NHC22.2.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -336,7 +336,7 @@
         "POTENCIA (HP)": "3",
         "SUCCIÓN x DESCARGA": "2\" x 2\" NPT"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -367,7 +367,7 @@
         "POTENCIA (HP)": "3",
         "SUCCIÓN x DESCARGA": "2\" x 2\" NPT"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -398,7 +398,7 @@
         "POTENCIA (HP)": "3",
         "SUCCIÓN x DESCARGA": "2\" x 2\" NPT"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -429,7 +429,7 @@
         "POTENCIA (HP)": "3",
         "SUCCIÓN x DESCARGA": "2\" x 2\" NPT"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -460,7 +460,7 @@
         "POTENCIA (HP)": "3",
         "SUCCIÓN x DESCARGA": "2\" x 2\" NPT"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -491,7 +491,7 @@
         "POTENCIA (HP)": "3",
         "SUCCIÓN x DESCARGA": "2\" x 2\" NPT"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/barnes-ae-2-30-1D0501.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -580,7 +580,7 @@
         "INDICACIÓN LOCAL": "Display con caudal instantáneo y totalizador",
         "CABEZAL": "Aluminio, IP67 / NEMA 4X; prensaestopas M20"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/eh-promag-p300.pdf",
       "curva_url": null,
       "resources": {}
     },
@@ -812,7 +812,7 @@
         "CELDA": "100 mbar, calibrada de fábrica 0 – 700 mmH₂O (span mínimo 5 mbar)",
         "MONTAJE": "Boquilla lateral a 10 – 15 cm del fondo, con válvula de bola"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/eh-cerabar-pmc51b.pdf",
       "curva_url": null,
       "resources": {}
     },
