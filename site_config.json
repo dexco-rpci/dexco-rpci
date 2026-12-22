@@ -24,7 +24,7 @@
     "right_href": "https://www.dex.co/"
   },
   "supabase": {
-    "url": "",
-    "anon_key": ""
+    "url": "https://mrvanelpakjniainxuae.supabase.co",
+    "anon_key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ydmFuZWxwYWtqbmlhaW54dWFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjkyNzYsImV4cCI6MjExMzU0NTI3Nn0.PK-Xv6A9Xm5z7Z5u8WN3y2eLv9dOsfkh-DLxEzI4eAI"
   }
 }
