@@ -79,7 +79,7 @@ def test_boton_de_la_ficha_usa_ruta_relativa_a_la_raiz():
     html = em.render_item_page(_item("Barnes / AE 2 30",
                                      ficha="assets/fabricante/barnes-ae-2-30.pdf"))
     assert 'href="../assets/fabricante/barnes-ae-2-30.pdf"' in html
-    assert "Ficha Técnica ↗" in html
+    assert "📄 Ficha técnica ↗" in html
 
 
 def test_boton_con_url_externa_queda_igual():
@@ -104,3 +104,53 @@ def test_mapa_real_cada_modelo_existe_en_la_plantilla_y_su_pdf_en_docs():
     for modelo, rel in mapa.items():
         assert em.normalize_model(modelo) in modelos, modelo
         assert (REPO / "docs" / rel).is_file(), rel
+
+
+# ── Pestañas de la ficha (no deben parecer botones que abren otro enlace) ──
+
+def test_pestanas_de_la_ficha_con_nombres_de_pestana():
+    html = em.render_item_page(_item("Barnes / AE 2 30"))
+    tabs = html.split('<div class="view-toggle" role="tablist"')[1].split("</div>")[0]
+    assert "📋 Datos del equipo" in tabs and "🛠 Mantenimientos" in tabs
+    assert "Ver ficha técnica" not in html and "Ver/agregar historial" not in html
+    # maintenance.js conmuta por estos ids
+    assert 'id="btn-ver-ficha"' in tabs and 'id="btn-ver-historial"' in tabs
+
+
+def test_botones_de_documento_llevan_icono_y_flecha():
+    it = _item("Barnes / AE 2 30", ficha="https://ejemplo.com/f.pdf")
+    it.resources = {"Specifications": "https://ejemplo.com/e.pdf",
+                    "Maintenance": "https://ejemplo.com/m.pdf"}
+    html = em.render_item_page(it)
+    assert "📄 Ficha técnica ↗" in html
+    assert "📄 Ficha técnica (PDF) ↗" in html and "📄 Mantenimiento ↗" in html
+
+
+def test_ficha_del_mapa_dice_que_es_del_fabricante(tmp_path):
+    rel = _pdf(tmp_path, "assets/fabricante/barnes-ae-2-30.pdf")
+    it = _item("Barnes / AE 2 30")
+    em.apply_manufacturer_datasheets([it], {"Barnes / AE 2 30": rel}, tmp_path)
+    assert "📄 Ficha técnica del fabricante ↗" in em.render_item_page(it)
+
+
+# ── Imágenes extra (extra-*) que no vienen del Excel ni del celular ──
+
+def test_imagenes_extra_van_despues_de_las_del_manifest(tmp_path):
+    d = tmp_path / "assets" / "images" / "100-PS-01"
+    d.mkdir(parents=True)
+    for n in ("1.png", "extra-plano-holly.png", "extra-a.png", "otra.png"):
+        (d / n).write_bytes(b"x")
+    it = _item(tag="100-PS-01")
+    it.images = ["web-1.jpg", "1.png"]
+    em.add_extra_images([it], tmp_path)
+    assert it.images == ["web-1.jpg", "1.png", "extra-a.png", "extra-plano-holly.png"]
+
+
+def test_imagenes_extra_sin_manifest_y_sin_duplicar(tmp_path):
+    d = tmp_path / "assets" / "images" / "100-PS-01"
+    d.mkdir(parents=True)
+    (d / "extra-plano.png").write_bytes(b"x")
+    it = _item(tag="100-PS-01")
+    em.add_extra_images([it], tmp_path)
+    em.add_extra_images([it], tmp_path)
+    assert it.images == ["extra-plano.png"]

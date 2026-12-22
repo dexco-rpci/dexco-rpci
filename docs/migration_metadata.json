@@ -1,6 +1,6 @@
 {
   "source": "plantilla_sitio.xlsx",
-  "generated_at": "2026-12-22T17:27:02.387260",
+  "generated_at": "2026-12-22T17:45:52.009498",
   "source_version": "2026-12-22T21:34:10.452505+00:00",
   "fichas_version": "",
   "logo_version": "",
@@ -38,7 +38,7 @@
         "MATERIAL": "Acero inoxidable SS304",
         "MARCA / MODELO": "Wuxi Holly / HLSS-2000"
       },
-      "ficha_tecnica_url": null,
+      "ficha_tecnica_url": "assets/fabricante/holly-hlss-2000-plano.pdf",
       "curva_url": null,
       "resources": {}
     },

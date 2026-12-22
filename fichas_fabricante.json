@@ -6,5 +6,7 @@
   "Endress+Hauser / Proline Promag P 300": "assets/fabricante/eh-promag-p300.pdf",
   "Endress+Hauser / Cerabar PMC51B": "assets/fabricante/eh-cerabar-pmc51b.pdf",
   "_nota_alfa_laval": "Especificación del ALDEC 28 (artículo 8070055567, 2-sep-2026) publicada por decisión del usuario (2026-12-22) pese al aviso de propiedad intelectual de Alfa Laval.",
-  "Alfa Laval / ALDEC 28": "assets/fabricante/alfalaval-aldec-28-especificacion.pdf"
+  "Alfa Laval / ALDEC 28": "assets/fabricante/alfalaval-aldec-28-especificacion.pdf",
+  "_nota_holly": "Plano Holly del 13-nov-2026 (coincide con la ficha y con la proforma final del 24-nov: entrada DN150, vibrador 0.3 kW). El plano OC-03843 del 27-nov dice DN125 y 0.12 kW: confirmar con Holly.",
+  "Wuxi Holly / HLSS-2000": "assets/fabricante/holly-hlss-2000-plano.pdf"
 }

@@ -30,7 +30,7 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 | 10 | `supabase login` (cuenta de la planta) + `supabase link` (pide contraseña) | **Usuario** | 8.1 |
 | 11 | `supabase db push --linked --yes` (todas las migraciones, **incluida la de permisos** 🆕) + **comprobar permisos de `anon`** 🆕 + `functions deploy admin-users --use-api` + sembrar `site_settings` + **reactivar `site-sync`** 🆕 | Claude | 8.1, 9.6 |
 | 12 | Cerrar auto-registro; crear usuario oficina **y al menos un técnico** con su perfil | **Usuario** + Claude | 8.2 |
-| 13 | **Fichas PDF por TAG y manuales** del fabricante (solo enlaces verificados) | Claude | 9.6 ⚠️ |
+| 13 | **Fichas PDF por TAG y manuales** del fabricante (solo enlaces verificados). 🆕 Ficha del fabricante por marca/modelo en `fichas_fabricante.json`, revisando modelo, precios y avisos de cada PDF | Claude | 9.6 ⚠️ |
 | 14 | Desde `/admin/`: 📥 Importar rutinas base → 🪄 Auto-asignar → revisar (con el **régimen de los pares A/B**); luego **rutinas incluidas** (`dexco_rutinas_incluidas.sql`) | **Usuario** (celular) o Claude | 9.4, 9.6, 9.7 |
 | 14b | **Línea base:** fecha aproximada del último mantenimiento de cada equipo/rutina. Sin esto el plan nunca avisa nada | Usuario da fechas, Claude carga | 11.1 |
 | 15 | Prueba en el celular: usuario de prueba, registrar, foto, QR T-Card impresa y escaneada | **Usuario** | 9.6 |
@@ -331,6 +331,14 @@ $B --no-sandbox --hide-scrollbars --window-size=1280,800 --screenshot=/tmp/<scra
 
 Los emojis salen como cuadros vacíos en el headless (no tiene la fuente); en celulares reales se ven.
 
+### 6.5 🆕 DEXCO — Pestañas de la ficha, no botones (ya está en el código de DEXCO)
+
+En DEXCO el usuario tocó "Ver ficha técnica" esperando abrir el PDF y "no llevaba a ningún lado". Era la pestaña activa, pero con fondo oscuro parecía un botón que abre otro enlace, y además había un botón "Ficha Técnica ↗" igual de oscuro al final.
+
+- Las dos vistas de cada ficha son **pestañas** en una sola fila: **"📋 Datos del equipo · 🛠 Mantenimientos"**, con línea inferior y la activa subrayada con el color del tema (`.view-toggle` en `maintenance.css`; los ids `btn-ver-ficha` / `btn-ver-historial` no cambian porque `maintenance.js` los usa).
+- Todo lo que abre un documento lleva **📄 y ↗**: "📄 Ficha técnica del fabricante ↗", "📄 Ficha técnica (PDF) ↗", "📄 Manual ↗", "📄 Mantenimiento ↗". Ningún nombre de pestaña repite el de un botón de documento.
+- Revisado a 320, 360, 390 y 1280 px. Si se parte del código de FANALCA, copiar este cambio.
+
 ---
 
 ## Parte 7 — Publicar ✅ validado
@@ -513,6 +521,21 @@ y generar el sitio una vez con `SITE_SOURCE_VERSION=<version de esa fila en form
 
 Validado de punta a punta en FANALCA (2026-11-18): cambio en la base → Action → push del bot → Pages → botones en la ficha publicada.
 
+**🆕 DEXCO — Ficha técnica del fabricante por marca / modelo (ya está en el código de DEXCO).** El usuario pidió el botón con el PDF del fabricante, buscado en la carpeta `FICHAS TÉC Y CAT` del proyecto (organizada por fabricante, no por TAG) y emparejado por **marca y modelo**.
+
+- **Dónde vive:** `fichas_fabricante.json` en la raíz: clave = texto exacto de la columna `MARCA / MODELO` de la ficha (no distingue mayúsculas ni espacios), valor = ruta del PDF en `docs/assets/fabricante/`. Las claves que empiezan con `_` son notas. Un modelo cubre todos sus TAGs (pares A/B incluidos).
+- **Botón:** "📄 Ficha técnica del fabricante ↗". Si la plantilla trae su propio enlace en la columna "Ficha Técnica", ese gana. El generador avisa si falta un PDF o si un modelo ya no aparece en ninguna ficha (la ficha cambió de texto). El test `test_mapa_real_…` comprueba el mapa contra la plantilla.
+- **Por qué no la columna de la plantilla ni Supabase:** la columna se vacía cada vez que se convierte un Excel nuevo (también cuando lo hace `site-sync`). Los PDF se sirven desde Pages, no desde Storage, así no gastan los límites del plan gratuito de Supabase (1 GB de archivos y su tráfico).
+- **Imágenes extra:** los archivos `extra-*` de `docs/assets/images/<TAG>/` (p. ej. el plano del fabricante en PNG) se agregan al final de la galería en cada generación. `convert_fichas` no los borra ni los lista en `manifest.json`. Un PDF de plano se pasa a PNG con `pymupdf` (≈2000 px) y se recortan los márgenes blancos.
+- **Antes de publicar cada PDF (no saltarse ninguno):**
+  1. Abrirlo y confirmar que el **modelo impreso** es el de la ficha, con fases, voltaje y potencia. El nombre del archivo miente: en DEXCO "Barnes AE 2 30 (Trifasica).pdf" era la versión monofásica AE 2 30-1. El "Micropilot FMR20" era el modelo viejo de 26 GHz, no el FMR20B.
+  2. Buscar precios (`precio`, `US$`, `USD`, `€`, `$` seguido de número). Las impresiones de la página de E+H traen precio; no se publican.
+  3. Buscar avisos de propiedad intelectual ("may not be copied", "third party", "confidential"). Alfa Laval los trae en todo. Se publicó en DEXCO solo porque el usuario lo decidió expresamente. Decirle al usuario antes, no decidir solo.
+  4. Si hay dos versiones (planos o especificaciones), cruzarlas con la **proforma o cotización final** en `COMPRAS/` (solo leerla, tiene precios) y con la ficha. Si no coinciden, preguntar. En DEXCO el plano Holly del 13-nov coincidía con la ficha y la proforma del 24-nov, y el de la OC-03843 no.
+  5. No publicar nada que no sea del equipo: en la carpeta había un comprobante de pago, listas de precios, licencias, ISO, `.dwg`/`.stp` y una subcarpeta "Borrar".
+  6. Las fotos de la carpeta `FOTOS/` del proyecto suelen ser de la planta **existente** (equipos viejos), no del equipo nuevo. Las fotos reales se toman con el celular desde el admin cuando llega el equipo.
+- **Sin marca/modelo o "o equivalente"** (manómetros, paro de emergencia, electroválvula): sin botón hasta que se defina el equipo comprado.
+
 **Logo para QR:** el del banner suele ser blanco y no se ve sobre el QR. Va aparte, a color sobre fondo blanco, en `docs/assets/logos/LogoQR.png` (🌐 Sitio → "Logo para los QR"; migración `20261118160000_qr_logo.sql`). En FANALCA es `LogoCliente_azul.png`. Si falta, usa `LogoCliente.png`.
 
 **`sabana_base.xlsx` ahora trae los 8 tipos de equipo de FANALCA** (bombas sumergibles, neumáticas, sopladores, compresor, filtro prensa, reactor MBBR, tanques, difusor ciclónico) con sus 38 rutinas, letras de TAG y palabras clave, más la centrífuga horizontal de ejemplo. **En DEXCO:** después de subir el Excel de fichas, 🔧 Rutinas → 📥 Importar rutinas base y ⚙️ Equipos → 🪄 Auto-asignar; revisar lo que no coincida. Migraciones de esta parte: `20261118140000_site_settings.sql`, `20261118150000_site_photos_resources.sql`.
@@ -676,3 +699,10 @@ Montaje del 2026-12-22. El detalle está en cada parte, marcado 🆕 DEXCO.
 | `curl` → 403 en la web del cliente | Akamai bloquea clientes que no parecen navegador | Encabezados de navegador + `Referer` (Parte 6.1) |
 | Logo solo en SVG y sin conversores | No hay `rsvg-convert` ni `cairosvg` | Chromium headless con fondo transparente (Parte 6.1) |
 | PDF de las fichas desactualizados | Se editó el Excel y no se re-exportaron los PDF | Comparar fechas y entregables; publicar solo tras re-exportar (Parte 9.6) |
+| "Ver ficha técnica no lleva a ningún lado" | Era la pestaña activa con aspecto de botón oscuro, igual al botón del PDF | Pestañas "📋 Datos del equipo · 🛠 Mantenimientos" con línea inferior; documentos con 📄 y ↗ (Parte 6.5) |
+| Equipos sin tipo ni rutinas aunque el sitio ya estaba publicado | Se mostró la propuesta de rutinas y no se cargó | Cargar `supabase/datos/<planta>_rutinas.sql` apenas se apliquen las migraciones (Parte 9.4) |
+| PDF del fabricante con nombre engañoso ("Trifasica" que era monofásica; FMR20 viejo por FMR20B) | El nombre del archivo no garantiza el modelo | Leer el modelo, las fases y la potencia dentro del PDF contra la ficha (Parte 9.6) |
+| Catálogos con precio o con aviso de propiedad intelectual en la carpeta del proyecto | Impresiones web de E+H con precio; Alfa Laval prohíbe copiar | Buscar precios y avisos antes de publicar; lo protegido, solo si el usuario lo decide (Parte 9.6) |
+| Dos planos del mismo equipo que no coinciden (Holly 13-nov y OC-03843) | Revisiones distintas del fabricante | Cruzar con la proforma final y la ficha; preguntar al usuario (Parte 9.6) |
+| Imagen agregada a mano que desaparece al regenerar | `convert_fichas` reescribe `manifest.json` | Nombrarla `extra-*` en `docs/assets/images/<TAG>/` (Parte 9.6) |
+| `git push` rechazado al publicar | `site-sync` publicó a la vez una foto subida desde el celular | `git fetch` + `rebase`; si chocan archivos generados, regenerar con la versión que dejó la Action. Nunca generar en local con un `SITE_SOURCE_VERSION` más nuevo que lo aplicado, porque la Action se salta ese cambio |

@@ -149,6 +149,7 @@ class Item:
     curva_url: Optional[str] = None
     images: list[str] = field(default_factory=list)  # nombres de archivo (1.png, 2.jpeg…)
     resources: dict[str, str] = field(default_factory=dict)  # {col_name: url} desde TAG_RESOURCES.xlsx
+    ficha_fabricante: bool = False  # la Ficha Técnica vino de fichas_fabricante.json
 
     @property
     def slug(self) -> str:
@@ -319,10 +320,27 @@ def apply_manufacturer_datasheets(items: list, mapping: dict[str, str],
         usados.add(key)
         if not it.ficha_tecnica_url and (output_dir / rel).is_file():
             it.ficha_tecnica_url = rel
+            it.ficha_fabricante = True
     for key in mapping:
         if key not in usados:
             avisos.append(f"⚠️ Ningún TAG tiene MARCA / MODELO = '{key}' (fichas_fabricante.json)")
     return avisos
+
+
+def add_extra_images(items: list, output_dir: Path) -> None:
+    """Agrega al final de la galería las imágenes `extra-*` de assets/images/<TAG>/.
+
+    Son imágenes puestas a mano en el repo (p. ej. el plano del fabricante):
+    no vienen del Excel ni del celular, y convert_fichas no las borra ni las
+    lista en manifest.json, así que sobreviven a cada regeneración.
+    """
+    for it in items:
+        tag_dir = output_dir / "assets" / "images" / it.slug
+        if not tag_dir.is_dir():
+            continue
+        for f in sorted(tag_dir.glob("extra-*")):
+            if f.is_file() and f.name not in it.images:
+                it.images.append(f.name)
 
 
 def load_tag_resources(xlsx_path: Path) -> dict[str, dict[str, str]]:
@@ -434,6 +452,7 @@ def load_items(xlsx_path: Path, output_dir: Path = DEFAULT_OUTPUT) -> tuple[list
         print(f"   📷 {with_imgs} TAGs con imágenes cargadas del manifest")
     else:
         print(f"   ℹ️  Sin manifest de imágenes (corre convert_fichas_to_template.py primero si las quieres)")
+    add_extra_images(items, output_dir)
 
     # Cargar recursos por TAG (Specifications / Handbook_Manual / Maintenance)
     resources_by_tag = load_tag_resources(TAG_RESOURCES_PATH)
@@ -809,10 +828,10 @@ def render_item_page(item: Item) -> str:
         # Toggle ficha técnica / historial de mantenimiento (lo conmuta maintenance.js)
         '<div class="view-toggle" role="tablist">',
         '<button type="button" class="view-toggle-btn active" id="btn-ver-ficha" '
-        'role="tab" aria-selected="true" aria-controls="ficha-view">Ver ficha técnica</button>',
+        'role="tab" aria-selected="true" aria-controls="ficha-view">📋 Datos del equipo</button>',
         '<button type="button" class="view-toggle-btn" id="btn-ver-historial" '
         'role="tab" aria-selected="false" aria-controls="historial-view">'
-        'Ver/agregar historial de mantenimiento</button>',
+        '🛠 Mantenimientos</button>',
         '</div>',
         '<div id="ficha-view" role="tabpanel">',
     ]
@@ -874,17 +893,18 @@ def render_item_page(item: Item) -> str:
                 ficha_href = "../" + ficha_href  # PDF propio: ruta desde la raíz del sitio
             parts.append(
                 f'<li><a class="link-btn" href="{h(ficha_href)}" '
-                f'target="_blank" rel="noopener">Ficha Técnica ↗</a></li>'
+                f'target="_blank" rel="noopener">📄 Ficha técnica'
+                f'{" del fabricante" if item.ficha_fabricante else ""} ↗</a></li>'
             )
         if item.curva_url:
             parts.append(
                 f'<li><a class="link-btn" href="{h(item.curva_url)}" '
-                f'target="_blank" rel="noopener">Curva ↗</a></li>'
+                f'target="_blank" rel="noopener">📄 Curva ↗</a></li>'
             )
         for label, url in resource_links:
             parts.append(
                 f'<li><a class="link-btn" href="{h(url)}" '
-                f'target="_blank" rel="noopener">{h(label)} ↗</a></li>'
+                f'target="_blank" rel="noopener">📄 {h(label)} ↗</a></li>'
             )
         parts.append('</ul></section>')
 

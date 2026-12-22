@@ -1,40 +1,48 @@
+/* ── Pestañas de la ficha: 📋 Datos del equipo · 🛠 Mantenimientos ──────────
+   Deben verse como pestañas y no como botones que abren otro enlace (en DEXCO
+   el botón oscuro "Ver ficha técnica" se confundía con un link). Una sola fila,
+   línea inferior y la activa subrayada con el color del tema. */
 .view-toggle {
-    display: flex;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-bottom: 20px;
-    flex-wrap: wrap;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.12);
 }
 
 .view-toggle-btn {
-    flex: 1;
-    min-width: 200px;
-    padding: 14px 16px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    background: var(--bg);
+    min-width: 0;
+    min-height: 48px;
+    margin-bottom: -2px;  /* la línea de la activa tapa la del contenedor */
+    padding: 10px 6px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 10px 10px 0 0;
+    background: transparent;
     color: var(--text-muted);
+    font: inherit;
+    font-size: clamp(0.85rem, 3.8vw, 1rem);
+    font-weight: 600;
+    line-height: 1.25;
     cursor: pointer;
-    transition: border-color 0.15s, color 0.15s, background 0.15s;
-    min-height: 44px;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
 }
 
 .view-toggle-btn:hover {
-    border-color: var(--accent);
     color: var(--text);
+    background: rgba(0, 0, 0, 0.04);
 }
 
 .view-toggle-btn.active {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: #ffffff;
+    color: var(--text);
+    font-weight: 800;
+    background: var(--bg);
+    border-bottom-color: var(--accent);
+    cursor: default;
 }
 
-@media (max-width: 480px) {
-    .view-toggle-btn {
-        min-width: 100%;
-    }
+.view-toggle-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
 }
 
 .maint-login-form {
