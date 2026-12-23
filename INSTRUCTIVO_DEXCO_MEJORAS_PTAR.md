@@ -454,6 +454,47 @@ Las dos condiciones son complementarias **a propósito**. Si no lo fueran, un eq
 - **Celular:** filas de 56 px de alto (miniatura de 40 px), cómodas para el dedo.
 - **Verificado en DEXCO** con `playwright-core` (instalado en la carpeta temporal, usando el Chromium de `~/.cache/ms-playwright`). En escritorio a 1280 px, el tooltip aparece al pasar el mouse, queda dentro de la pantalla y se va al salir. En celular táctil a 320, 360 y 390 px: 37/37 tipos visibles, 37/37 miniaturas cargadas y sin desborde. El `--screenshot` de Chromium solo no sirve para esto, porque no puede simular el mouse.
 
+### 6.8 🆕 DEXCO — Cambiar las caricaturas del Excel fuente por fotos o planos
+
+Pedido del usuario: *"cambiar la imagen caricaturizada que hay en los archivos fuentes de Excel del proyecto por fotos del equipo real o en su defecto planos, y guardar el Excel"*. Se hace después de la Parte 6.6, porque usa las mismas fotos.
+
+- **Qué va en cada hoja:**
+  - **Con modelo:** la foto de `"foto"` (Parte 6.6).
+  - **Sin foto:** una vista del plano, como el isométrico del plano propio del tanque o las vistas del plano del fabricante.
+  - **Leyenda:** cada imagen lleva una gris abajo, por ejemplo "Barnes AE 3 50 · foto del fabricante", "Barnes serie AE · foto de la serie" o "Plano NP00044-01M · isométrico".
+  - **Sin modelo definido** ("ASCO, Bürkert o equivalente", "Ashcroft o equivalente"): se deja la caricatura. No se pone la foto de un modelo que nadie compró.
+  - **Foto real que ya trae el Excel:** no se toca.
+- **Dónde:** en el original de `D:` (la versión más nueva) y en la copia de WSL. Antes de escribir:
+  - comprobar con `sha1sum` que el original no cambió desde que se leyó;
+  - comprobar que no hay un `~$…` en la carpeta (eso indica que está abierto en Excel);
+  - respaldar en `Versiones Anteriores/<nombre> (antes fotos AAAAMMDD).xlsm`, que es la costumbre de la carpeta.
+
+  Las copias viejas de WSL van a `respaldos_fichas/`, que queda ignorada por `NP00044*.xlsm` en `.gitignore`.
+- **No abrir y guardar con openpyxl.** Recodifica imágenes y descarta lo que no entiende. Se trabaja a nivel ZIP: se cambian solo `xl/media/…`, el `drawingN.xml` de la hoja y sus `.rels`, y el resto se copia byte a byte, con la misma compresión por entrada.
+- **Trampa: el SVG.** Las caricaturas son SVG con un PNG de respaldo: dentro del `<a:blip>` hay un `<a:ext uri="{96DAC541-…}"><asvg:svgBlip r:embed="rId4"/></a:ext>`. Excel muestra el SVG, así que cambiar solo el PNG no se nota en Excel (aunque `convert_fichas` sí extrae el PNG nuevo). Hay que quitar ese `a:ext` (y el `a:extLst` si queda vacío), la relación `rId4` y el `.svg`.
+- **Proporción:** componer cada imagen con la proporción exacta del recuadro (`a:xfrm/a:ext`, `cx/cy`), sobre fondo blanco y con 900 px de ancho. Así no se deforma ni se mueve nada en la hoja, y no hay que tocar las anclas.
+- **Formato:**
+  - **Fotos en JPEG.** Cambiar en la relación `imageN.png` por `imageN.jpeg`. Agregar `<Default Extension="jpeg" ContentType="image/jpeg"/>` a `[Content_Types].xml` si no está; el Excel de Instrumentos no lo tenía.
+  - **Planos en PNG de 256 colores** (`quantize(256, MEDIANCUT, sin dither)`). Se ven igual y pesan un tercio.
+- **Verificar** antes de dar por terminado:
+  - `testzip`, y que todos los XML parsean;
+  - que toda relación apunta a algo que existe y no queda media huérfana;
+  - que `vbaProject.bin` quedó igual;
+  - que openpyxl (`keep_vba=True`) abre el libro y todas las celdas son idénticas;
+  - una hoja de contacto con lo que saca `convert_fichas_to_template.extract_images` de cada hoja.
+
+  No hay LibreOffice en el WSL para ver la hoja renderizada: lo último lo revisa el usuario en Excel.
+- **Ojo con el sitio:** si después se corre `convert_fichas` con estos Excel, la foto del fabricante sale dos veces en la galería: una como `"foto"` y otra como imagen del Excel. Mientras el sitio no se regenere desde las fichas, no pasa nada.
+
+Resultado en DEXCO (2026-12-23), 11 imágenes:
+
+| Excel | Fotos del fabricante | Planos |
+|---|---|---|
+| Equipos | 100-P-01A/B, 100-P-04/05/06 | 100-TK-01 y 100-TK-04/05 (isométricos propios), 100-PS-01 (Holly), 100-TW-01 (Protón) |
+| Instrumentos | 100-FIT-03, 100-LT-010 a 013, 100-LT-014, 100-AIT-03, 100-TT-07/08 | — |
+
+Siguen igual: los mezcladores, 100-P-02B y 100-SD-01, que ya traían foto real, y 100-XV-01, 100-HS-01 y 100-PI, que no tienen modelo. Equipos pasó de 1,09 a 1,17 MB e Instrumentos de 1,55 a 0,78 MB.
+
 ---
 
 ## Parte 7 — Publicar ✅ validado
@@ -848,7 +889,8 @@ Montaje del 2026-12-22. El detalle está en cada parte, marcado 🆕 DEXCO.
 |---|---|---|
 | `permission denied for table site_settings` (42501) con la anon key; el sitio, el admin, `site-sync`, `admin-users` y los respaldos fallan | Los proyectos nuevos de Supabase no dan permisos por defecto en `public`; las migraciones los daban por sentados | Migración `20261222120000_permisos_data_api.sql` (en el código de DEXCO) + consulta de comprobación (Parte 8.1) |
 | Una hoja da 1 TAG y eran 6 (`100-P-04-05-06`), 8 (`100-PI`) o 4 (`100-LT-010 a 013`) | El convertidor leía solo el nombre de la hoja | Los TAGs salen de la celda "TAG N°" (Parte 5.4) |
-| La hoja dice `100-XV-01` y la celda `100-SV-001` | Error de digitación en la ficha | Aviso ⚠️ del convertidor; el usuario decide; corrección en `sharedStrings.xml` (también en el original de `D:`) |
+| La hoja dice `100-XV-01` y la celda `100-SV-001` | La celda G15 del original de `D:` (guardado el 25-nov) dice `100-SV-001`; el respaldo `Versiones Anteriores/…_20261125_antes_retag.xlsm` dice `100-XV-01` | Aviso ⚠️ del convertidor; el usuario decidió `100-XV-01` para el sitio. La copia de WSL lleva `100-XV-01`; **el original de `D:` sigue con `100-SV-001`** hasta que el usuario diga si se corrige allá |
+| Cambié la imagen PNG dentro del Excel y Excel sigue mostrando la caricatura | La caricatura es SVG con un PNG de respaldo (`<asvg:svgBlip>`); Excel muestra el SVG | Quitar el svgBlip, su relación y el `.svg` (Parte 6.8) |
 | Las fichas vienen en dos Excel (Equipos e Instrumentos) | El sistema asumía uno | `convert_fichas_to_template.py A.xlsm B.xlsm`. Pendiente: la subida desde el celular |
 | Las T-Card y el admin muestran el mismo texto en todos los equipos | SERVICIO igual en todas las fichas | El título de la ficha se usa como "servicio" (`Item.servicio`) |
 | Columnas sueltas "TAMIZ ESTÁTICO TIPO J: -" en las fichas del sitio | El título de la ficha se tomaba como propiedad | Título = texto de la fila de la revisión (Parte 5.4) |
