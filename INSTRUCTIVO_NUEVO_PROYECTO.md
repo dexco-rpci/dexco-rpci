@@ -1,3 +1,5 @@
+> **⚠️ Versión vieja (D'Vida).** Para una planta nueva seguir [INSTRUCTIVO_DEXCO_MEJORAS_PTAR.md](INSTRUCTIVO_DEXCO_MEJORAS_PTAR.md), que recoge todo lo aprendido en FANALCA y DEXCO y parte del código de DEXCO. Este archivo queda solo como referencia.
+
 # Instructivo: montar el proyecto para una empresa nueva (otro laptop, WSL + Claude Code)
 
 Sirve para llevar este sistema (sitio de fichas técnicas con QR + histórico y plan de mantenimiento en Supabase) a **otra empresa**, en **otro laptop con Windows 11 + WSL (Ubuntu)**, con **sus propias cuentas** de GitHub, Supabase y Gmail. Las cuentas ya existen; este documento no cubre crearlas.

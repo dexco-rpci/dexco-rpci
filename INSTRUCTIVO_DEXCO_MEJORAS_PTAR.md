@@ -1,18 +1,63 @@
-# Instructivo: proyecto QR "DEXCO Mejoras PTAR"
+# Instructivo: sitio QR de fichas técnicas + mantenimientos para una planta nueva
 
-Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase) para **DEXCO Mejoras PTAR**, partiendo del proyecto de **FANALCA** (`fanalca-rpci/fanalca-rpci`).
+Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase) de una planta. Se escribió montando **FANALCA** (noviembre 2026) y se completó montando **DEXCO Mejoras PTAR** (diciembre 2026). **El próximo sitio parte del código de DEXCO:** empezar por [Próximo sitio: partir de DEXCO](#próximo-sitio-partir-de-dexco).
 
-> **Documento vivo.** Se escribe mientras se monta FANALCA (noviembre 2026). Lo marcado **✅ validado** ya se hizo de punta a punta en FANALCA; lo marcado **⏳** todavía no, y mientras tanto se sigue la parte equivalente de [INSTRUCTIVO_NUEVO_PROYECTO.md](INSTRUCTIVO_NUEVO_PROYECTO.md).
+> **Documento vivo.** Se escribió montando FANALCA (noviembre 2026) y DEXCO (diciembre 2026). Lo marcado **✅ validado** ya se hizo de punta a punta en una de las dos; lo marcado **⏳** todavía no, y mientras tanto se sigue la parte equivalente de [INSTRUCTIVO_NUEVO_PROYECTO.md](INSTRUCTIVO_NUEVO_PROYECTO.md).
 >
 > **🆕 DEXCO (2026-12-22).** Lo aprendido al montar DEXCO está marcado **🆕 DEXCO** en cada parte y resumido en [Problemas encontrados en DEXCO](#problemas-encontrados-en-dexco). **Para la próxima planta, partir del código de DEXCO (`dexco-rpci/dexco-rpci`), no del de FANALCA:** trae el convertidor para varios Excel, el título de la ficha y la migración de permisos de Supabase que los proyectos nuevos necesitan.
 
 **Cómo usarlo:** abrir Claude Code en la carpeta del proyecto nuevo y escribir:
 
-> Lee INSTRUCTIVO_DEXCO_MEJORAS_PTAR.md y montemos el proyecto DEXCO Mejoras PTAR.
+> Lee INSTRUCTIVO_DEXCO_MEJORAS_PTAR.md y montemos el proyecto <nombre de la planta>.
 
-**Regla de oro:** un proyecto = un repo de GitHub + un proyecto de Supabase + una cuenta de Gmail. Nada se comparte con FANALCA ni con D'Vida. Los mantenimientos se guardan por TAG en texto: si dos plantas comparten base, un `100-P-01A` de una se mezcla con el de la otra.
+El archivo conserva el nombre de DEXCO porque fue la última planta montada, pero vale para cualquiera. Donde dice "DEXCO" como ejemplo, se reemplaza por la planta nueva.
 
-**Tiempo en FANALCA:** ~3 h hasta el sitio publicado con logo y colores (sin contar Supabase ni usuarios). **Meta en DEXCO: la mitad**, siguiendo la ruta rápida.
+**Regla de oro:** un proyecto = un repo de GitHub + un proyecto de Supabase + una cuenta de Gmail. Nada se comparte con otra planta (FANALCA, DEXCO, D'Vida). Los mantenimientos se guardan por TAG en texto: si dos plantas comparten base, un `100-P-01A` de una se mezcla con el de la otra.
+
+**Tiempo en FANALCA:** ~3 h hasta el sitio publicado con logo y colores (sin contar Supabase ni usuarios). **Meta en DEXCO: la mitad**, siguiendo la ruta rápida. **Próximo sitio:** menos todavía, reutilizando las fichas, fotos y rutinas que ya se verificaron en DEXCO.
+
+## Próximo sitio: partir de DEXCO
+
+### Plantas en producción: no se tocan
+
+| Planta | Repo (sitio) | Supabase (ref) | Cuenta `gh` |
+|---|---|---|---|
+| FANALCA | `fanalca-rpci/fanalca-rpci` | `bcpthbpbyyrlemvbrshp` | `fanalca-rpci` |
+| DEXCO Mejoras PTAR | `dexco-rpci/dexco-rpci` | `mrvanelpakjniainxuae` | `dexco-rpci` (`gh auth status` la muestra con su nombre viejo, `dexcor-rpci`) |
+| D'Vida | `dvida-rpci/dvida-qr` | `qgxvukllzuaiyhzegaef` | — |
+
+Las tres tienen gente registrando mantenimientos. Antes de **cualquier** comando contra la nube del sitio nuevo:
+
+- `cat supabase/.temp/project-ref` = el ref de la planta nueva, y `supabase projects list` muestra solo ese.
+- `gh api user --jq .login` = la cuenta nueva, antes de crear el repo o hacer push.
+- `site_config.json` → bloque `supabase` con la URL de la planta nueva (o vacío), nunca el de DEXCO.
+
+### Qué ya trae el código de DEXCO y qué hay que hacer por planta
+
+| Mejora (programada y con tests) | Qué hay que hacer por planta | Parte |
+|---|---|---|
+| Varios Excel de fichas en una corrida (Equipos + Instrumentos) | Nada | 5.4 |
+| Título de la ficha junto al TAG (`<TAG> - <título>`) | Nada | 5.4 |
+| Pestañas "📋 Datos del equipo · 🛠 Mantenimientos" | Nada | 6.5 |
+| Foto real del fabricante primero; los dibujos del Excel de segundos | Fotos en `"foto"` de `fichas_fabricante.json` | 6.6 |
+| Menú lateral con miniatura y tipo de equipo (tooltip con mouse, segunda línea en celular) | Nada: las miniaturas salen solas y `site-sync` ya instala Pillow | 6.7 |
+| Botón "📄 Ficha técnica del fabricante ↗" por marca/modelo o por TAG | `fichas_fabricante.json` nuevo + PDF en `docs/assets/fabricante/` | 9.6 |
+| Migración de permisos de la Data API | Va en el `db push` | 8.1 |
+| Tipos de equipo, rutinas y pares A/B | `supabase/datos/<planta>_rutinas.sql` nuevo, **cargado** (no solo propuesto) | 9.4 |
+
+### Reutilizar lo ya verificado (antes de buscar en la web)
+
+- **Fichas y fotos del fabricante.** Si un MARCA / MODELO de la planta nueva ya está en el `fichas_fabricante.json` de DEXCO, copiar su PDF y su foto desde `docs/assets/fabricante/` del repo de DEXCO: ya se revisaron (modelo impreso, precios, avisos y recorte de la foto).
+  - En DEXCO hay: Barnes AE 3 50 y AE 2 30, Tsurumi 50NHC22.2, E+H Promag P 300, Cerabar PMC51B, Micropilot FMR20B, Easytemp TMR31 y Liquiline CM442, Alfa Laval ALDEC 28, Holly HLSS-2000 y Protón PF 200, más la foto limpia de los mezcladores Holly.
+  - Confirmar que el modelo es **exactamente** el mismo (fases, voltaje, potencia): "AE 2 30" no es "AE 2 30-1".
+- **Tipos de equipo y rutinas:** `supabase/datos/dexco_rutinas.sql` (15 tipos, 50 rutinas) y `fanalca_rutinas.sql` (8 tipos). Reutilizar los tipos que se repitan y armar solo los nuevos.
+- **No se reutilizan:** los planos propios de RPCI (tanques) ni los documentos del cliente. Son de cada proyecto.
+
+### Qué hay que borrar o cambiar de DEXCO
+
+Ver la Parte 4. Lo más peligroso: `.mcp.json` y el bloque `supabase` de `site_config.json` traen el ref de DEXCO, y una copia de la carpeta local trae además `supabase/.temp/` vinculada a la base de DEXCO.
+
+---
 
 ## Ruta rápida (en orden; el detalle está en cada parte)
 
@@ -20,9 +65,9 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 |---|---|---|---|
 | 1 | Pedir los datos: Gmail, repo GitHub (público), Supabase (ref, URL, anon key), carpeta de fichas, web del cliente, personas y perfiles | Claude pregunta | 0 |
 | 2 | Revisar herramientas y avisar lo que falte (CLI Supabase **completa**, `gh`, sesiones) | Claude | 1 |
-| 3 | Clonar el código de FANALCA sin `.git`, `git init -b master` | Claude | 2 |
+| 3 | Clonar el código de **DEXCO** (`dexco-rpci/dexco-rpci`, desde GitHub) sin `.git`, `git init -b master` | Claude | 2 |
 | 4 | `gh auth login` y `supabase login` con las cuentas de DEXCO | **Usuario** (abre navegador) | 3 |
-| 5 | Quitar datos de FANALCA (Excel, fichas, fotos, `assets/fichas/`, logos, `TAG_RESOURCES.xlsx`, **`.mcp.json` y el bloque `supabase` de `site_config.json`** 🆕) y reemplazar URLs | Claude | 4 |
+| 5 | Quitar datos de la planta anterior: Excel, plantilla, `fichas_fabricante.json`, `docs/assets/{images,thumbs,fabricante,planos}`, logos, `TAG_RESOURCES.xlsx`, **`.mcp.json` y el bloque `supabase` de `site_config.json`**; reemplazar URLs y títulos | Claude | 4 |
 | 6 | Buscar el **Excel** de fichas (no los PDF; **puede haber más de uno** 🆕), revisar hojas y **celdas TAG N°**, y convertir | Claude | 5 |
 | 7 | Logo y colores desde la web del cliente; logo **a color** para el QR (`LogoQR.png`) | Claude | 6, 9.6 |
 | 8 | `site_config.json`, `git remote`, generar, revisar a 360/390 px (🆕 menú con miniatura y tipo de equipo, 6.7) | Claude | 6 |
@@ -30,17 +75,18 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 | 10 | `supabase login` (cuenta de la planta) + `supabase link` (pide contraseña) | **Usuario** | 8.1 |
 | 11 | `supabase db push --linked --yes` (todas las migraciones, **incluida la de permisos** 🆕) + **comprobar permisos de `anon`** 🆕 + `functions deploy admin-users --use-api` + sembrar `site_settings` + **reactivar `site-sync`** 🆕 | Claude | 8.1, 9.6 |
 | 12 | Cerrar auto-registro; crear usuario oficina **y al menos un técnico** con su perfil | **Usuario** + Claude | 8.2 |
-| 13 | **Fichas PDF por TAG y manuales** del fabricante (solo enlaces verificados). 🆕 Ficha del fabricante por marca/modelo o TAG en `fichas_fabricante.json`, revisando modelo, precios y avisos de cada PDF. **Las que falten, Claude las busca en el proyecto y en la web oficial sin que se lo pidan**. 🆕 Con cada ficha, la **foto real del producto** (`"foto"`), que encabeza la galería por delante de los dibujos del Excel | Claude | 9.6, 6.6 ⚠️ |
+| 13 | **Fichas PDF por TAG y manuales** del fabricante (solo enlaces verificados). 🆕 Ficha del fabricante por marca/modelo o TAG en `fichas_fabricante.json`, revisando modelo, precios y avisos de cada PDF. **Primero se reutilizan las de DEXCO si el modelo coincide; las que falten, Claude las busca en el proyecto y en la web oficial sin que se lo pidan**. 🆕 Con cada ficha, la **foto real del producto** (`"foto"`), que encabeza la galería por delante de los dibujos del Excel | Claude | 9.6, 6.6 ⚠️ |
 | 14 | Desde `/admin/`: 📥 Importar rutinas base → 🪄 Auto-asignar → revisar (con el **régimen de los pares A/B**); luego **rutinas incluidas** (`dexco_rutinas_incluidas.sql`) | **Usuario** (celular) o Claude | 9.4, 9.6, 9.7 |
 | 14b | **Línea base:** fecha aproximada del último mantenimiento de cada equipo/rutina. Sin esto el plan nunca avisa nada | Usuario da fechas, Claude carga | 11.1 |
 | 15 | Prueba en el celular: usuario de prueba, registrar, foto, QR T-Card impresa y escaneada | **Usuario** | 9.6 |
-| 16 | Adaptar `CLAUDE.md` a DEXCO y guardar las cuentas en la memoria de Claude | Claude | 11 |
+| 16 | Adaptar `CLAUDE.md` a la planta y guardar las cuentas en la memoria de Claude | Claude | 11 |
 
 ---
 
 ## Para Claude (leer antes de hacer nada)
 
-- `CLAUDE.md` describe el sistema (escrito para D'Vida). Úsalo como documentación técnica, no como datos de DEXCO.
+- `CLAUDE.md` describe el sistema (escrito para D'Vida). Úsalo como documentación técnica, no como datos de la planta.
+- 🆕 **Plantas vivas (FANALCA, DEXCO, D'Vida): nunca les toques el Supabase ni el repo.** Comprueba el ref y la cuenta antes de cada comando contra la nube (tabla de [Próximo sitio](#próximo-sitio-partir-de-dexco)).
 - **Primero revisa las herramientas (Parte 1) y avisa al usuario de lo que falte** — CLIs, sesiones, MCPs, skills — antes de llegar al paso que lo necesita. Es una preferencia explícita del usuario.
 - **Pregunta primero, actúa después.** Pide los datos de la Parte 0 con `AskUserQuestion`. Lo que falte queda pendiente y se sigue con lo que no dependa de eso.
 - **Pide confirmación** antes de: crear el repo, el primer `git push`, activar Pages, aplicar migraciones, crear usuarios.
@@ -59,18 +105,18 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 
 ## Parte 0 — Datos que hay que pedir
 
-| # | Dato | FANALCA (referencia) | DEXCO |
-|---|------|----------------------|-------|
-| 1 | Correo Gmail del proyecto | `fanalca.rpci@gmail.com` | _pendiente_ |
-| 2 | Cuenta y repo de GitHub (**público**: Pages gratis) | `fanalca-rpci/fanalca-rpci` | _pendiente_ |
-| 3 | Supabase: project ref, Project URL, **anon key** (JWT `eyJ…`, en Project Settings → API → "Legacy anon key"; la `sb_publishable_…` también existe, pero el código está probado con la anon) | `bcpthbpbyyrlemvbrshp` | _pendiente_ |
-| 4 | Ruta de la carpeta de fichas técnicas | `D:\Proyectos con Ingenieria SAS\Proyectos - General\NP00043 STARD Fanalca\INGENIERIA\2. Fichas téc` | _pendiente_ |
-| 5 | Títulos: sitio, banner largo, banner corto | `QR PTAR FANALCA` / `Documentación Técnica — PTAR FANALCA` / `PTAR FANALCA` | `QR DEXCO Mejoras PTAR` / … (confirmar) |
-| 6 | Página web del cliente (de ahí sale el logo y los colores) | `https://fanalca.com/` | _pendiente_ |
-| 7 | Personas: nombre, correo, rol (`tecnico` / `oficina`) | _pendiente_ | _pendiente_ |
-| 8 | Documentos de mantenimiento del cliente (plan, manual) | `MP-02 .xls`, `MP-03 .docx` en `Assets/Mantenimiento/` (públicos en el repo, por decisión del usuario) | ¿públicos o fuera de git? |
-| 9 | Pares A/B: ¿se **alternan** o uno es **principal** y otro **reserva**? | Quedó sin preguntar: un mes después seguían como `normal` (el plan les calcula horas de más) | _pendiente_ |
-| 10 | Fecha aproximada del **último mantenimiento** de cada equipo (y qué rutinas se hicieron) | No se pidió: al mes, 67 de 67 rutinas seguían en "sin registro" | _pendiente_ |
+| # | Dato | FANALCA | DEXCO | Sitio nuevo |
+|---|------|---------|-------|-------------|
+| 1 | Correo Gmail del proyecto | `fanalca.rpci@gmail.com` | `dexco.rpci@gmail.com` | _pedir_ |
+| 2 | Cuenta y repo de GitHub (**público**: Pages gratis) | `fanalca-rpci/fanalca-rpci` | `dexco-rpci/dexco-rpci` | _pedir_ |
+| 3 | Supabase: project ref, Project URL, **anon key** (JWT `eyJ…`, en Project Settings → API → "Legacy anon key"; la `sb_publishable_…` también existe, pero el código está probado con la anon) | `bcpthbpbyyrlemvbrshp` | `mrvanelpakjniainxuae` | _pedir_ |
+| 4 | Ruta de la carpeta de fichas técnicas | `…\NP00043 STARD Fanalca\INGENIERIA\2. Fichas téc` | `…\NP00044 STARnD DEXCO Fase 2\INGENIERIA\2. Fichas téc` (dos `.xlsm`: Equipos e Instrumentos) y `FICHAS TÉC Y CAT` (PDF del fabricante, por fabricante) | _buscar y proponer_ |
+| 5 | Títulos: sitio, banner largo, banner corto | `QR PTAR FANALCA` / `Documentación Técnica — PTAR FANALCA` / `PTAR FANALCA` | `QR DEXCO Mejoras PTAR` / `Documentación Técnica — DEXCO Mejoras PTAR` / `DEXCO Mejoras PTAR` | _pedir_ |
+| 6 | Página web del cliente (de ahí salen el logo y los colores) | `https://fanalca.com/` | `https://www.dex.co/` | _pedir_ |
+| 7 | Personas: nombre, correo, rol (`tecnico` / `oficina`) | 2 oficina | 2 oficina; técnico pendiente | _pedir_ (al menos un técnico) |
+| 8 | Documentos de mantenimiento del cliente (plan, manual) | `MP-02 .xls`, `MP-03 .docx` públicos en `Assets/Mantenimiento/` | Fuera de git | _pedir_ |
+| 9 | Pares A/B: ¿se **alternan** o uno es **principal** y otro **reserva**? | Quedó sin preguntar: un mes después seguían como `normal` | A principal + B reserva (`group_key` por par) | _pedir_ |
+| 10 | Fecha aproximada del **último mantenimiento** de cada equipo (y qué rutinas se hicieron) | No se pidió: al mes, 67 de 67 rutinas en "sin registro" | Equipos nuevos: pendiente la fecha de arranque | _pedir_ |
 
 **Comprobar la anon key** antes de usarla: el payload del JWT (segunda parte, base64) debe decir `"ref":"<project ref>"` y `"role":"anon"`. Si el `ref` no coincide con la URL, el login falla con "Invalid API key".
 
@@ -135,18 +181,19 @@ Con eso, en DEXCO el script hizo `link` **y** `db push` completos (las 18 migrac
 
 ## Parte 2 — Traer el código ✅ validado
 
-El código base es el de **FANALCA** (ya trae los arreglos de esta guía). Se clona en una carpeta temporal y se copia **sin `.git`**:
+El código base es el de **DEXCO** (trae todo lo de FANALCA más las mejoras de DEXCO). Se clona de GitHub en una carpeta temporal y se copia **sin `.git`**:
 
 ```bash
 cd ~
-git clone https://github.com/fanalca-rpci/fanalca-rpci.git qr-base-tmp
-mkdir -p ~/DEXCO_QR_New
-rsync -a --exclude='.git' --exclude='Assets/' ~/qr-base-tmp/ ~/DEXCO_QR_New/
-cd ~/DEXCO_QR_New && git init -b master
+git clone https://github.com/dexco-rpci/dexco-rpci.git qr-base-tmp
+mkdir -p ~/<Planta>_QR_New
+rsync -a --exclude='.git' --exclude='Assets/' --exclude='supabase/.temp/' ~/qr-base-tmp/ ~/<Planta>_QR_New/
+cd ~/<Planta>_QR_New && git init -b master
 rm -rf ~/qr-base-tmp
 ```
 
-- `--exclude='Assets/'` deja fuera los documentos de mantenimiento de FANALCA.
+- **Clonar de GitHub, no copiar la carpeta local `~/DEXCO_QR_New`:** la local tiene `supabase/.temp/` vinculada a la base de DEXCO, los `.xlsm` de fichas y archivos sin subir.
+- `--exclude='Assets/'` deja fuera documentos de mantenimiento de la planta anterior, si los hubiera.
 - Trabajar siempre en el disco de WSL (`~/…`), **nunca** en `/mnt/c` o `/mnt/d`.
 
 **Comprobar:** `ls` muestra `gui.py`, `excel_migrator.py`, `supabase/`, `sabana_base.xlsx`; `git remote -v` vacío.
@@ -187,32 +234,36 @@ supabase projects list      # debe aparecer el ref de DEXCO, ACTIVE_HEALTHY
 
 ---
 
-## Parte 4 — Quitar todo lo de FANALCA ✅ validado (con D'Vida)
+## Parte 4 — Quitar todo lo de la planta anterior ✅ validado (FANALCA → DEXCO)
 
-Con `P=/home/<usuario>/DEXCO_QR_New`:
+Partiendo de DEXCO, con `P=/home/<usuario>/<Planta>_QR_New`:
 
 ```bash
-rm -f "$P/plantilla_sitio.xlsx" "$P/TAG_RESOURCES.xlsx" "$P/fichas_source.xlsx" \
-      "$P"/NP00043*.xlsm "$P"/docs/assets/logos/LogoCliente*.png "$P/docs/CNAME" \
-      "$P/docs/urls.txt" "$P/docs/migration_metadata.json" "$P/docs/README.md" \
+rm -f "$P/plantilla_sitio.xlsx" "$P/TAG_RESOURCES.xlsx" "$P"/fichas_source.* "$P"/*.xlsm "$P/.mcp.json" \
+      "$P"/docs/assets/logos/LogoCliente*.png "$P/docs/assets/logos/LogoQR.png" "$P/docs/CNAME" \
+      "$P/docs/urls.txt" "$P/docs/migration_metadata.json" "$P/docs/README.md" "$P/docs/publish_status.json" \
       "$P/docs/index.html" "$P/docs/mantenimientos.html" "$P"/docs/search-index.*
-rm -rf "$P/docs/equipos" "$P/docs/instrumentos" "$P/docs/tanques" "$P/docs/assets/images"
+rm -rf "$P/docs/equipos" "$P/docs/instrumentos" "$P/docs/tanques" "$P/docs/admin" \
+       "$P/docs/assets/images" "$P/docs/assets/thumbs" "$P/docs/assets/fabricante" \
+       "$P/docs/assets/planos" "$P/docs/assets/fichas" "$P/supabase/.temp"
 mkdir -p "$P/docs/assets/images"
 find "$P" -name "*:Zone.Identifier" -not -path "$P/.git/*" -delete
+printf '{\n  "_nota": "Botón Ficha Técnica y foto real por MARCA / MODELO o por TAG exacto. Ver Partes 6.6 y 9.6 del instructivo."\n}\n' > "$P/fichas_fabricante.json"
 ```
 
-**No borrar** `sabana_base.xlsx` ni `docs/assets/logos/LogoRPCI.png`.
+- **No borrar:** `sabana_base.xlsx`, `docs/assets/logos/LogoRPCI.png`, `docs/assets/icons/`, `supabase/datos/*.sql` (son ejemplos; no se aplican solos) ni los `INSTRUCTIVO_*.md`.
+- Las fichas y fotos de DEXCO que sirvan se copian después, una por una, desde el repo de DEXCO (ver [Reutilizar](#reutilizar-lo-ya-verificado-antes-de-buscar-en-la-web)). No se conserva la carpeta entera.
+- **Vaciar ya el bloque `supabase` de `site_config.json`** (`"url": ""`, `"anon_key": ""`) hasta tener el de la planta nueva: si se genera el sitio con el bloque viejo, el sitio nuevo lee y escribe en la base de DEXCO. Cambiar también los títulos, `site_url` y `logos.right_href` (Parte 6.3).
+- En `.gitignore`, cambiar la línea `NP00044*.xlsm` por el código del proyecto nuevo.
 
-**🆕 DEXCO — borrar también** `docs/assets/fichas/` (PDF de la planta anterior), `docs/assets/logos/LogoQR.png`, `docs/publish_status.json` y `.mcp.json`. Y **vaciar ya el bloque `supabase` de `site_config.json`** (`"url": ""`, `"anon_key": ""`) hasta tener el de la planta nueva: si se genera el sitio con el bloque viejo, el sitio nuevo lee y escribe en la base de la otra planta.
-
-Reemplazar la URL y nombres (cambiar `<cuenta>/<repo>`):
+Reemplazar la URL y los nombres (cambiar `<cuenta>/<repo>`, `<Planta>` y el nombre corto):
 
 ```bash
-sed -i 's#https://fanalca-rpci.github.io/fanalca-rpci/#https://<cuenta>.github.io/<repo>/#g' \
+sed -i 's#https://dexco-rpci.github.io/dexco-rpci/#https://<cuenta>.github.io/<repo>/#g' \
   update_site_from_excel.sh comandos.txt gui.py excel_migrator.py
-sed -i 's#fanalca-rpci/fanalca-rpci.git#<cuenta>/<repo>.git#g; s#cd fanalca-rpci#cd <repo>#g; s#Fanalca_QR_New#DEXCO_QR_New#g' \
+sed -i 's#dexco-rpci/dexco-rpci.git#<cuenta>/<repo>.git#g; s#cd dexco-rpci#cd <repo>#g; s#DEXCO_QR_New#<Planta>_QR_New#g' \
   New_Laptop.txt comandos.txt windows_launchers/*.bat windows_launchers/README.txt
-sed -i 's#PTAR FANALCA#DEXCO Mejoras PTAR#g; s#Ej. https://www.fanalca.com#Ej. https://<sitio-dexco>#; s#Ej. QR PTAR FANALCA#Ej. QR DEXCO Mejoras PTAR#' \
+sed -i 's#DEXCO Mejoras PTAR#<nombre corto>#g; s#Ej. https://www.dex.co#Ej. https://<web del cliente>#' \
   gui.py excel_migrator.py
 ```
 
@@ -221,11 +272,16 @@ Revisar `WSL_USER` en `windows_launchers/Lanzar_QR_App_WSL.bat` (`whoami`).
 **Comprobar:**
 
 ```bash
-grep -rniIl "fanalca\|bcpthbpbyyrlemvbrshp\|dvida\|qgxvukllzuaiyhzegaef\|groupe_seb" . \
-  --exclude-dir=.git --exclude-dir=superpowers --exclude=CLAUDE.md --exclude="INSTRUCTIVO_*.md"
+grep -rniIl "dexco\|mrvanelpakjniainxuae\|dex\.co\|NP00044\|fanalca\|bcpthbpbyyrlemvbrshp\|dvida\|qgxvukllzuaiyhzegaef\|groupe_seb" . \
+  --exclude-dir=.git --exclude-dir=superpowers --exclude-dir=plans --exclude-dir=specs \
+  --exclude=CLAUDE.md --exclude="INSTRUCTIVO_*.md"
 ```
 
-Quedan como inofensivos: un comentario en `setup_supabase_planta.sh`, `test_ejemplo_dvida_…` y los filtros `IGNORE_LABELS` de `convert_fichas_to_template.py`.
+Quedan como inofensivos (comentarios y datos de ejemplo): `convert_fichas_to_template.py`, `excel_migrator.py` (comentario de `FICHAS_PATTERNS`), `maintenance.css` y su copia en `docs/`, `tests/test_convert_fichas.py`, `tests/test_generator_servicio.py`, `tests/test_maintenance_plan_lib.py`, `tests/supabase/test_maintenance_plan.py`, la migración `20261222120000_permisos_data_api.sql`, `supabase/datos/dexco_rutinas.sql` y `fanalca_*`, y un comentario en `setup_supabase_planta.sh`. `site_config.json` y `.gitignore` también salen en la lista hasta cambiarlos a mano (arriba). Cualquier otro archivo hay que cambiarlo.
+
+**Validado (2026-12-23)** sobre un clon nuevo de DEXCO desde GitHub: tras estos comandos, `docs/` queda en ~350 KB (solo `icons/`, `images/` vacía y `logos/`), y el `grep` muestra solo los archivos de arriba.
+
+**Tests en la copia limpia: 8 fallan a propósito** hasta avanzar. Los 6 de `test_generator_feed.py` piden `plantilla_sitio.xlsx` (sale en la Parte 5). Los 2 `test_mapa_real_…` de `test_generator_fabricante.py` revisan el `fichas_fabricante.json` real, vacío hasta mapear las fichas y al menos una foto (Partes 9.6 y 6.6). Después de eso: todo verde.
 
 ---
 
@@ -681,6 +737,25 @@ gh run watch -R <cuenta>/<repo> $(gh run list -R <cuenta>/<repo> -L1 --json data
 
 Reportar solo esa línea. Si falla: `gh run view <id> --log-failed`.
 
+### 🆕 DEXCO — Regenerar en local sin pisar a `site-sync`
+
+`site-sync` (cada 15 min) compara `site_settings.version` de Supabase con `source_version` de `docs/migration_metadata.json` y regenera si cambió (fotos o enlaces subidos desde el celular). Al generar en local:
+
+1. `git fetch` y comprobar que el remoto no tiene commits nuevos: `git rev-list --count master..origin/master` debe dar 0. Si no, `git pull --rebase` primero.
+2. Leer la versión de Supabase con la anon key, en el mismo formato que usa la Action:
+   ```bash
+   python3 - <<'EOF'
+   import json, urllib.request
+   c = json.load(open("site_config.json"))["supabase"]
+   r = urllib.request.Request(f'{c["url"]}/rest/v1/site_settings?id=eq.1&select=version',
+                              headers={"apikey": c["anon_key"], "Authorization": "Bearer " + c["anon_key"]})
+   print("remoto:", json.load(urllib.request.urlopen(r, timeout=20))[0]["version"])
+   print("local: ", json.load(open("docs/migration_metadata.json"))["source_version"])
+   EOF
+   ```
+3. Si coinciden: `SITE_SOURCE_VERSION='<esa versión>' python3 excel_migrator.py plantilla_sitio.xlsx docs`. Si no coinciden, hay un cambio sin aplicar: dejar que la Action lo aplique (o correr `site-sync` a mano con `gh workflow run site-sync.yml`) y hacer `git pull` antes.
+4. **Nunca** poner una versión más nueva que la aplicada: la Action creería que ya está aplicada y se saltaría el cambio. En `psql`, `version::text` sale en otro formato (`2026-12-22 21:34:10.452505+00`); usar `to_json(version)#>>'{}'` o la consulta REST de arriba.
+
 ### Supabase despierto (Action `supabase-keepalive.yml`) ✅ validado en FANALCA
 
 El plan gratis de Supabase **pausa el proyecto tras 7 días sin actividad**. `.github/workflows/supabase-keepalive.yml` (viene en el código clonado) hace una consulta real a la base **cada 2 días** leyendo URL y anon key de `site_config.json`: en DEXCO no hay que configurar nada, solo que `site_config.json` tenga el Supabase de DEXCO. Verificar después del primer push:
@@ -797,6 +872,7 @@ Montaje del 2026-12-22. El detalle está en cada parte, marcado 🆕 DEXCO.
 | "¿El hover sirve para móvil?" (tooltip del menú) | En el celular no hay hover | El tipo se ve siempre como segunda línea en pantallas táctiles; tooltip solo con mouse, con condiciones CSS/JS complementarias (Parte 6.7) |
 | Foto real del mezclador "muy fea" (en el piso del taller) | Holly solo mandó esa foto, sin motorreductor | Quitar el fondo con `rembg` (`isnet-general-use`), limpiar, enderezar y poner en `"foto"`; la original queda de segunda (Parte 6.6) |
 | `ImageDraw.floodfill` no hace nada y no da error | En Pillow 12 una imagen de `Image.fromarray` es de solo lectura para el relleno | Usar `Image.fromarray(...).copy()` antes de rellenar. Por esto el TMR31 no se separó a la primera |
+| El `CLAUDE.md` clonado mandaba a seguir `INSTRUCTIVO_NUEVO_PROYECTO.md` (versión vieja, de D'Vida) | Nadie lo actualizó al montar FANALCA ni DEXCO | `CLAUDE.md` y `INSTRUCTIVO_NUEVO_PROYECTO.md` apuntan ahora a este instructivo |
 | La galería abría con una caricatura del equipo | Las imágenes del Excel son esquemas hechos para la ficha | Foto real del fabricante en `"foto"` de `fichas_fabricante.json`; va antes de las del Excel (Parte 6.6) |
 | Foto del fabricante con otro modelo al lado (TMR31 junto a un TMR35) | Las TI de E+H muestran la familia completa | Recortar al modelo exacto y leer el modelo impreso en la foto (Parte 6.6) |
 | Imagen agregada a mano que desaparece al regenerar | `convert_fichas` reescribe `manifest.json` | Nombrarla `extra-*` en `docs/assets/images/<TAG>/` (Parte 9.6) |

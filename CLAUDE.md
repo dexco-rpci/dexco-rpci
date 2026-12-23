@@ -2,7 +2,7 @@
 
 Guía para Claude Code en este repositorio. RPCI
 
-> **¿Copia para otra empresa?** Si este repo no es el de D'Vida (`dvida-rpci/dvida-qr`, Supabase `qgxvukllzuaiyhzegaef`) o el usuario pide montar el sistema para un cliente nuevo, seguir [INSTRUCTIVO_NUEVO_PROYECTO.md](INSTRUCTIVO_NUEVO_PROYECTO.md) antes que nada: todo lo de este archivo que nombra a D'Vida describe el proyecto original, no el actual.
+> **¿Planta nueva?** Si el usuario pide montar el sistema para otra planta o cliente, seguir [INSTRUCTIVO_DEXCO_MEJORAS_PTAR.md](INSTRUCTIVO_DEXCO_MEJORAS_PTAR.md) antes que nada: es el instructivo más nuevo (FANALCA → DEXCO) y empieza por "Próximo sitio: partir de DEXCO". [INSTRUCTIVO_NUEVO_PROYECTO.md](INSTRUCTIVO_NUEVO_PROYECTO.md) es la versión vieja, de D'Vida. Este repo es el de **DEXCO** (`dexco-rpci/dexco-rpci`, Supabase `mrvanelpakjniainxuae`): todo lo de este archivo que nombra a D'Vida describe el proyecto original. FANALCA, DEXCO y D'Vida están en producción: nunca tocar sus bases ni sus repos desde otro proyecto.
 
 ## Qué es
 
