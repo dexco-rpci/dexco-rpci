@@ -310,9 +310,10 @@ def load_manufacturer_datasheets(path: Path) -> dict:
 
 
 def datasheet_entry(valor) -> tuple[str, str]:
-    """Valor del mapa → (ruta del PDF, etiqueta del botón)."""
+    """Valor del mapa → (ruta del PDF, etiqueta del botón). Ruta "" si la
+    entrada solo trae foto (equipo sin ficha publicable)."""
     if isinstance(valor, dict):
-        return valor["archivo"], valor.get("etiqueta") or DEFAULT_DATASHEET_LABEL
+        return valor.get("archivo") or "", valor.get("etiqueta") or DEFAULT_DATASHEET_LABEL
     return valor, DEFAULT_DATASHEET_LABEL
 
 
@@ -414,7 +415,7 @@ def apply_manufacturer_datasheets(items: list, mapping: dict,
     por_modelo = {normalize_model(k): k for k in mapping}
     for key, valor in mapping.items():
         rel, _ = datasheet_entry(valor)
-        if not (output_dir / rel).is_file():
+        if rel and not (output_dir / rel).is_file():
             avisos.append(f"⚠️ Ficha del fabricante no encontrada: {rel} ({key})")
         foto = datasheet_photo(valor)
         if foto and not (output_dir / foto).is_file():
@@ -428,7 +429,7 @@ def apply_manufacturer_datasheets(items: list, mapping: dict,
             continue
         usados.add(key)
         rel, etiqueta = datasheet_entry(mapping[key])
-        if not it.ficha_tecnica_url and (output_dir / rel).is_file():
+        if rel and not it.ficha_tecnica_url and (output_dir / rel).is_file():
             it.ficha_tecnica_url = rel
             it.ficha_etiqueta = etiqueta
         foto = datasheet_photo(mapping[key])

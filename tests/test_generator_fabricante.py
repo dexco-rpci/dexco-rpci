@@ -105,7 +105,9 @@ def test_mapa_real_cada_clave_existe_en_la_plantilla_y_su_pdf_en_docs():
     for clave, valor in mapa.items():
         rel, _ = em.datasheet_entry(valor)
         assert clave in tags or em.normalize_model(clave) in modelos, clave
-        assert (REPO / "docs" / rel).is_file(), rel
+        assert rel or em.datasheet_photo(valor), f"{clave}: ni PDF ni foto"
+        if rel:
+            assert (REPO / "docs" / rel).is_file(), rel
 
 
 def test_clave_por_tag_sirve_sin_marca_modelo(tmp_path):
@@ -279,3 +281,15 @@ def test_mapa_real_fotos_existen_y_son_livianas():
         assert f.is_file(), rel
         assert f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"), rel
         assert f.stat().st_size < 300 * 1024, f"{rel} pesa más de 300 KB (se ve en celular)"
+
+
+def test_entrada_solo_con_foto_sin_ficha(tmp_path):
+    """Equipos sin ficha publicable (mezcladores Holly) igual pueden llevar foto."""
+    _foto(tmp_path)
+    it = _item("Wuxi Holly / Motorreductor + eje y hélices", tag="100-MX-01")
+    it.images = ["1.jpeg"]
+    avisos = em.apply_manufacturer_datasheets(
+        [it], {"Wuxi Holly / Motorreductor + eje y hélices": {"foto": FOTO}}, tmp_path)
+    assert it.images == [FOTO, "1.jpeg"]
+    assert it.ficha_tecnica_url is None and avisos == []
+    assert em.datasheet_entry({"foto": FOTO})[0] == ""

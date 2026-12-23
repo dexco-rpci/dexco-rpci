@@ -361,15 +361,25 @@ El usuario: *"las imágenes que son caricaturizadas deben quedar de segundas y r
   4. Recortar los márgenes blancos, máximo 1000 px, JPEG calidad 85, en `docs/assets/fabricante/fotos/`. En DEXCO cada una pesó entre 9 y 74 KB.
   5. **Si la ficha no trae foto**, buscarla en el sitio oficial del fabricante, nunca en el de un distribuidor ni la de otro modelo. Si el fabricante usa una sola foto para toda la serie (Barnes en barnes.com.co, página "Eléctricas (AE)"), se usa esa y se dice que es de la serie.
   6. Anotar en la clave `_nota_fotos` de dónde salió cada foto y qué se recortó.
+- **Foto real pero fea** (equipo tirado en el piso del taller, fondo sucio). En DEXCO, la de los mezcladores Holly: *"Intenta mejorar la imagen de los 100-MX, está muy fea"*.
+  1. Buscar antes una imagen mejor en el proyecto: carpeta del fabricante, proformas (solo para sacar imágenes, porque traen precios) y planos. **Comprobar que corresponda a lo comprado:** en DEXCO había un plano propio de agitador (NP00044-04M, NORD 3 HP, hélice de 800 mm) que era un diseño anterior y no coincidía con lo comprado a Holly (5 HP, 62 rpm, hélice de 1000 mm). No se usó.
+  2. Si no hay otra, mejorar la que hay. **Quitar el fondo** con `rembg` en un venv de la carpeta temporal (`python3 -m venv …; pip install "rembg[cpu]" pillow`; descarga un modelo de unos 170 MB a `U2NET_HOME`). Probar `u2net` e `isnet-general-use`: en DEXCO, `isnet` conservó la hélice delgada que `u2net` se comía.
+  3. **Limpiar** sobre un fondo de color, para que se vean los restos:
+     - endurecer el borde (alfa 90→0, 230→255);
+     - borrar por zona las sombras y líneas del piso que quedaron pegadas;
+     - dejar solo la pieza conectada al objeto con `ImageDraw.floodfill` desde un punto del objeto.
+  4. **Enderezar** midiendo la inclinación del eje (centro de los píxeles opacos fila por fila, `np.polyfit`) y girar con `rotate(-ángulo)`. Comprobar que la pendiente baja: en el primer intento giró al revés.
+  5. **Componer:** fondo blanco, margen del 6 %, `autocontrast(cutoff=1)` y `UnsharpMask` suave, máximo 1000 px, JPEG 86. Mostrarle al usuario el antes y el después.
+  6. Va en `"foto"`. Una entrada puede traer **solo foto, sin `archivo`**, cuando no hay ficha publicable: `"Wuxi Holly / Motorreductor + eje y hélices": {"foto": "…/holly-mezclador-eje-helices.jpg"}`. La foto original sigue de segunda en la galería.
 - **No se toca:**
-  - Lo que ya trae una foto real en el Excel. En DEXCO: mezcladores Holly, Tsurumi 100-P-02B y Alfa Laval 100-SD-01.
+  - Lo que ya trae una foto real presentable en el Excel. En DEXCO: Tsurumi 100-P-02B y Alfa Laval 100-SD-01.
   - Lo que solo tiene planos: tamiz Holly, torre Protón y tanques.
   - Lo que no tiene modelo: manómetros, paro de emergencia y electroválvula.
 
   Todos esos siguen con su imagen del Excel.
 - **Revisar:** una hoja de contacto con la primera imagen de cada TAG, y la ficha a 320 y 360 px. Las URLs de todas las galerías tienen que responder 200 con `python3 -m http.server`.
 
-Resultado en DEXCO (2026-12-22): 17 TAGs abren con la foto real (las 8 Barnes, 100-AIT-03, 100-FIT-03, 100-LT-010 a 014 y 100-TT-07/08).
+Resultado en DEXCO (2026-12-22): 20 TAGs abren con la foto real (las 8 Barnes, 100-AIT-03, 100-FIT-03, 100-LT-010 a 014, 100-TT-07/08 y los 3 mezcladores con la foto limpia).
 
 ### 6.7 🆕 DEXCO — Menú lateral con miniatura y tipo de equipo (ya está en el código de DEXCO)
 
@@ -785,6 +795,8 @@ Montaje del 2026-12-22. El detalle está en cada parte, marcado 🆕 DEXCO.
 | El usuario tuvo que pedir que se buscaran las fichas que faltaban | No era un paso del montaje | Paso "Fichas que faltan" en la Parte 9.6: Claude las busca en el proyecto y en la web oficial del fabricante, sin que lo pidan |
 | Instrumento sin MARCA / MODELO pero con el modelo en otra fila ("TRANSMISOR: … CM442") | La ficha lo pone en otra propiedad | Clave por TAG exacto en `fichas_fabricante.json` |
 | "¿El hover sirve para móvil?" (tooltip del menú) | En el celular no hay hover | El tipo se ve siempre como segunda línea en pantallas táctiles; tooltip solo con mouse, con condiciones CSS/JS complementarias (Parte 6.7) |
+| Foto real del mezclador "muy fea" (en el piso del taller) | Holly solo mandó esa foto, sin motorreductor | Quitar el fondo con `rembg` (`isnet-general-use`), limpiar, enderezar y poner en `"foto"`; la original queda de segunda (Parte 6.6) |
+| `ImageDraw.floodfill` no hace nada y no da error | En Pillow 12 una imagen de `Image.fromarray` es de solo lectura para el relleno | Usar `Image.fromarray(...).copy()` antes de rellenar. Por esto el TMR31 no se separó a la primera |
 | La galería abría con una caricatura del equipo | Las imágenes del Excel son esquemas hechos para la ficha | Foto real del fabricante en `"foto"` de `fichas_fabricante.json`; va antes de las del Excel (Parte 6.6) |
 | Foto del fabricante con otro modelo al lado (TMR31 junto a un TMR35) | Las TI de E+H muestran la familia completa | Recortar al modelo exacto y leer el modelo impreso en la foto (Parte 6.6) |
 | Imagen agregada a mano que desaparece al regenerar | `convert_fichas` reescribe `manifest.json` | Nombrarla `extra-*` en `docs/assets/images/<TAG>/` (Parte 9.6) |

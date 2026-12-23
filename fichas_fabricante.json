@@ -22,6 +22,10 @@
   "Alfa Laval / ALDEC 28": "assets/fabricante/alfalaval-aldec-28-especificacion.pdf",
   "_nota_holly": "Plano Holly del 13-nov-2026 (coincide con la ficha y con la proforma final del 24-nov: entrada DN150, vibrador 0.3 kW). El plano OC-03843 del 27-nov dice DN125 y 0.12 kW: confirmar con Holly.",
   "Wuxi Holly / HLSS-2000": "assets/fabricante/holly-hlss-2000-plano.pdf",
+  "_nota_mezcladores": "Mezcladores Holly (100-MX-01/04/05): sin ficha publicable (solo proformas con precios), así que la entrada lleva solo foto. Es la foto que mandó Holly (FICHAS TÉC Y CAT/Holly Vertical Mixer/Mixer Shaft&Blades.jpg: eje y hélices, sin motorreductor) con el fondo quitado (rembg, modelo isnet-general-use), la sombra y una línea de tiza del piso borradas, el eje enderezado 2,7° y contraste ajustado (2026-12-22). La foto original sigue de segunda en la galería. El plano NP00044-04M (agitador NORD 3 HP) es un diseño anterior y no corresponde a lo comprado.",
+  "Wuxi Holly / Motorreductor + eje y hélices": {
+    "foto": "assets/fabricante/fotos/holly-mezclador-eje-helices.jpg"
+  },
   "_nota_web": "Descargados el 2026-12-22 del servidor oficial de Endress+Hauser (bdih-download.endress.com), en español: TI01796FES 04.25 (FMR20B), TI00123RES 23.25 (TMR31), TI00444CES 29.25 (CM442).",
   "Endress+Hauser / Micropilot FMR20B": {
     "archivo": "assets/fabricante/eh-micropilot-fmr20b-ti-es.pdf",
