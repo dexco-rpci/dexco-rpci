@@ -25,7 +25,7 @@ Pasos para montar el sitio de fichas técnicas con QR + mantenimientos (Supabase
 | 5 | Quitar datos de FANALCA (Excel, fichas, fotos, `assets/fichas/`, logos, `TAG_RESOURCES.xlsx`, **`.mcp.json` y el bloque `supabase` de `site_config.json`** 🆕) y reemplazar URLs | Claude | 4 |
 | 6 | Buscar el **Excel** de fichas (no los PDF; **puede haber más de uno** 🆕), revisar hojas y **celdas TAG N°**, y convertir | Claude | 5 |
 | 7 | Logo y colores desde la web del cliente; logo **a color** para el QR (`LogoQR.png`) | Claude | 6, 9.6 |
-| 8 | `site_config.json`, `git remote`, generar, revisar a 360/390 px | Claude | 6 |
+| 8 | `site_config.json`, `git remote`, generar, revisar a 360/390 px (🆕 menú con miniatura y tipo de equipo, 6.7) | Claude | 6 |
 | 9 | Comprobar el **nombre exacto** de la cuenta (`gh api user --jq .login`) 🆕; crear repo, push, **pausar `site-sync`** 🆕, activar Pages; comprobar Actions | Claude (con confirmación) | 7, 10 |
 | 10 | `supabase login` (cuenta de la planta) + `supabase link` (pide contraseña) | **Usuario** | 8.1 |
 | 11 | `supabase db push --linked --yes` (todas las migraciones, **incluida la de permisos** 🆕) + **comprobar permisos de `anon`** 🆕 + `functions deploy admin-users --use-api` + sembrar `site_settings` + **reactivar `site-sync`** 🆕 | Claude | 8.1, 9.6 |
@@ -370,6 +370,23 @@ El usuario: *"las imágenes que son caricaturizadas deben quedar de segundas y r
 - **Revisar:** una hoja de contacto con la primera imagen de cada TAG, y la ficha a 320 y 360 px. Las URLs de todas las galerías tienen que responder 200 con `python3 -m http.server`.
 
 Resultado en DEXCO (2026-12-22): 17 TAGs abren con la foto real (las 8 Barnes, 100-AIT-03, 100-FIT-03, 100-LT-010 a 014 y 100-TT-07/08).
+
+### 6.7 🆕 DEXCO — Menú lateral con miniatura y tipo de equipo (ya está en el código de DEXCO)
+
+Pedido del usuario: una miniatura pequeña a la izquierda de cada TAG del panel izquierdo y, al pasar el mouse, el tipo de elemento. Preguntó también *"¿el hover sirve para móvil?"*. **No sirve: en el celular no hay hover.** Por eso hay dos comportamientos:
+
+| Dispositivo | Qué se ve |
+|---|---|
+| Escritorio con mouse (`(hover: hover) and (pointer: fine)`) | Miniatura + TAG. Al pasar el mouse (o con Tab) aparece un tooltip oscuro con el tipo, a la derecha del TAG, o debajo si no cabe |
+| Celular, tablet o puntero táctil (`(hover: none), (pointer: coarse), (pointer: none)`) | Miniatura + TAG y, **siempre visible**, el tipo en una segunda línea gris (máx. 2 líneas), como una lista de contactos |
+
+Las dos condiciones son complementarias **a propósito**. Si no lo fueran, un equipo con hover pero puntero táctil (un Android con mouse) no vería el tipo de ninguna forma. Un test lo exige.
+
+- **Miniatura:** la primera imagen de la galería, que con la Parte 6.6 es la foto real cuando la hay. El generador (`make_nav_thumbs`) la reduce a un JPEG cuadrado de 96 px con fondo blanco en `docs/assets/thumbs/<TAG>-<hash>.jpg`, de unos 2 KB. Así el menú, que sale en todas las páginas con los 37 TAGs, no descarga las imágenes completas. El hash es del archivo de origen: solo se reescribe cuando la imagen cambia (no ensucia git) y el navegador no muestra una miniatura vieja. Las que ya no corresponden a ningún TAG se borran. Si no hay imagen, va el icono genérico.
+- **Tipo:** el mismo texto que acompaña al TAG en la ficha (`Item.servicio`: el título de la ficha o, si no hay, SERVICIO). Va en `<span class="nav-type">`. En escritorio queda oculto a la vista pero lo leen los lectores de pantalla; el tooltip (`.nav-tip`, creado por `script.js` y colgado de `body` para que el `overflow` del sidebar no lo corte) lo copia de ahí.
+- **Pillow en la Action:** `site-sync.yml` instala `openpyxl Pillow`. Sin Pillow el menú usa las imágenes completas: funciona, pero pesa. Si se parte de FANALCA, agregar Pillow a esa línea.
+- **Celular:** filas de 56 px de alto (miniatura de 40 px), cómodas para el dedo.
+- **Verificado en DEXCO** con `playwright-core` (instalado en la carpeta temporal, usando el Chromium de `~/.cache/ms-playwright`). En escritorio a 1280 px, el tooltip aparece al pasar el mouse, queda dentro de la pantalla y se va al salir. En celular táctil a 320, 360 y 390 px: 37/37 tipos visibles, 37/37 miniaturas cargadas y sin desborde. El `--screenshot` de Chromium solo no sirve para esto, porque no puede simular el mouse.
 
 ---
 
@@ -767,6 +784,7 @@ Montaje del 2026-12-22. El detalle está en cada parte, marcado 🆕 DEXCO.
 | Dos planos del mismo equipo que no coinciden (Holly 13-nov y OC-03843) | Revisiones distintas del fabricante | Cruzar con la proforma final y la ficha; preguntar al usuario (Parte 9.6) |
 | El usuario tuvo que pedir que se buscaran las fichas que faltaban | No era un paso del montaje | Paso "Fichas que faltan" en la Parte 9.6: Claude las busca en el proyecto y en la web oficial del fabricante, sin que lo pidan |
 | Instrumento sin MARCA / MODELO pero con el modelo en otra fila ("TRANSMISOR: … CM442") | La ficha lo pone en otra propiedad | Clave por TAG exacto en `fichas_fabricante.json` |
+| "¿El hover sirve para móvil?" (tooltip del menú) | En el celular no hay hover | El tipo se ve siempre como segunda línea en pantallas táctiles; tooltip solo con mouse, con condiciones CSS/JS complementarias (Parte 6.7) |
 | La galería abría con una caricatura del equipo | Las imágenes del Excel son esquemas hechos para la ficha | Foto real del fabricante en `"foto"` de `fichas_fabricante.json`; va antes de las del Excel (Parte 6.6) |
 | Foto del fabricante con otro modelo al lado (TMR31 junto a un TMR35) | Las TI de E+H muestran la familia completa | Recortar al modelo exacto y leer el modelo impreso en la foto (Parte 6.6) |
 | Imagen agregada a mano que desaparece al regenerar | `convert_fichas` reescribe `manifest.json` | Nombrarla `extra-*` en `docs/assets/images/<TAG>/` (Parte 9.6) |

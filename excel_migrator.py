@@ -10,6 +10,7 @@ Uso:
     python3 excel_migrator.py <plantilla> <output>  # rutas custom
 """
 
+import hashlib
 import html
 import json
 import os
@@ -121,6 +122,9 @@ GENERIC_IMAGE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 2
 
 # Orden fijo de las categorías en el sitio
 CATEGORY_ORDER = ["EQUIPOS", "INSTRUMENTOS", "TANQUES"]
+# Miniaturas del menú lateral: cuadradas, en assets/thumbs/ (se ven a 36 px; 96 px para pantallas 2x/3x)
+NAV_THUMB_PX = 96
+NAV_THUMBS_DIR = "assets/thumbs"
 # Orden de los tabs de la página de mantenimientos (distinto al del menú lateral)
 FEED_TAB_ORDER = ["EQUIPOS", "TANQUES", "INSTRUMENTOS"]
 
@@ -150,6 +154,7 @@ class Item:
     images: list[str] = field(default_factory=list)  # nombres de archivo (1.png, 2.jpeg…)
     resources: dict[str, str] = field(default_factory=dict)  # {col_name: url} desde TAG_RESOURCES.xlsx
     ficha_etiqueta: str = ""  # texto del botón si vino de fichas_fabricante.json
+    thumb: str = ""  # miniatura del menú lateral, ruta desde docs/ (make_nav_thumbs)
 
     @property
     def slug(self) -> str:
@@ -332,6 +337,65 @@ def gallery_url(slug: str, fname: str) -> str:
     (la foto del fabricante, compartida por modelo) son relativas a docs/.
     """
     return f"../{fname}" if "/" in fname else f"../assets/images/{slug}/{fname}"
+
+
+def first_image_path(item) -> str:
+    """Primera imagen de la galería como ruta desde docs/ ("" si no tiene)."""
+    if not item.images:
+        return ""
+    fname = item.images[0]
+    return fname if "/" in fname else f"assets/images/{item.slug}/{fname}"
+
+
+def make_nav_thumbs(items: list, output_dir: Path) -> int:
+    """Miniatura cuadrada (JPEG, fondo blanco) de la primera imagen de cada TAG.
+
+    Va a assets/thumbs/<TAG>-<hash>.jpg: el hash es del archivo de origen, así
+    que solo se escribe cuando la imagen cambia (no ensucia git en cada
+    corrida) y el navegador no muestra una miniatura vieja de caché. Borra las
+    que ya no corresponden a ningún TAG. Sin Pillow, el menú usa la imagen
+    completa (más pesada, pero funciona). Devuelve cuántas quedaron.
+    """
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        print("   ⚠️  Sin Pillow: el menú usa las imágenes completas (pip install Pillow)")
+        return 0
+    thumbs_dir = output_dir / NAV_THUMBS_DIR
+    vigentes: set[str] = set()
+    for it in items:
+        it.thumb = ""
+        rel = first_image_path(it)
+        src = output_dir / rel if rel else None
+        if not src or not src.is_file():
+            continue
+        digest = hashlib.sha1(src.read_bytes()).hexdigest()[:10]
+        name = f"{it.slug}-{digest}.jpg"
+        dst = thumbs_dir / name
+        if not dst.is_file():
+            try:
+                with Image.open(src) as im:
+                    im = ImageOps.exif_transpose(im)
+                    if im.mode in ("RGBA", "LA", "P"):
+                        im = im.convert("RGBA")
+                        fondo = Image.new("RGB", im.size, "white")
+                        fondo.paste(im, mask=im.split()[3])
+                        im = fondo
+                    im = ImageOps.contain(im.convert("RGB"), (NAV_THUMB_PX, NAV_THUMB_PX))
+                    cuadro = Image.new("RGB", (NAV_THUMB_PX, NAV_THUMB_PX), "white")
+                    cuadro.paste(im, ((NAV_THUMB_PX - im.width) // 2, (NAV_THUMB_PX - im.height) // 2))
+                    thumbs_dir.mkdir(parents=True, exist_ok=True)
+                    cuadro.save(dst, "JPEG", quality=82, optimize=True)
+            except OSError as e:
+                print(f"   ⚠️  Miniatura no generada para {it.tag}: {e}")
+                continue
+        vigentes.add(name)
+        it.thumb = f"{NAV_THUMBS_DIR}/{name}"
+    if thumbs_dir.is_dir():
+        for f in thumbs_dir.glob("*.jpg"):
+            if f.name not in vigentes:
+                f.unlink()
+    return len(vigentes)
 
 
 def apply_manufacturer_datasheets(items: list, mapping: dict,
@@ -566,8 +630,15 @@ def build_nav(
         out.append('<ul class="nav-items">')
         for item in items:
             active_cls = ' class="active"' if active_tag == item.tag else ""
+            thumb = item.thumb or first_image_path(item) or "assets/icons/generic-image.svg"
+            fallback = f"{rel_prefix}assets/icons/generic-image.svg"
             out.append(
-                f'<li><a{active_cls} href="{rel_prefix}{cat_slug}/{item.filename}">{h(item.tag)}</a></li>'
+                f'<li><a{active_cls} href="{rel_prefix}{cat_slug}/{item.filename}">'
+                f'<img class="nav-thumb" src="{rel_prefix}{h(thumb)}" alt="" width="36" height="36" '
+                f'loading="lazy" decoding="async" '
+                f'onerror="this.onerror=null;this.src=\'{fallback}\'">'
+                f'<span class="nav-text"><span class="nav-tag">{h(item.tag)}</span>'
+                f'<span class="nav-type">{h(item.servicio)}</span></span></a></li>'
             )
         out.append('</ul></li>')
     out.append(
@@ -1486,8 +1557,11 @@ body.lightbox-open { overflow: hidden; }
 }
 .nav-group.open .nav-items { max-height: 6000px; }
 .nav-items li a {
-    display: block;
-    padding: 10px 12px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
     font-size: 14px;
     color: var(--text);
     text-decoration: none;
@@ -1495,6 +1569,67 @@ body.lightbox-open { overflow: hidden; }
     border-left: 2px solid transparent;
     margin-bottom: 2px;
 }
+/* Miniatura a la izquierda del TAG (assets/thumbs/, la genera el migrador) */
+.nav-thumb {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #fff;
+    border: 1px solid var(--border);
+}
+.nav-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.nav-tag { overflow-wrap: anywhere; }
+/* Tipo de equipo. Con mouse queda oculto a la vista (lo leen los lectores de
+   pantalla) y se muestra en el tooltip .nav-tip al pasar el mouse. */
+.nav-type {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+/* Celular y tablet (sin hover o con puntero táctil): el tipo se ve siempre bajo el TAG.
+   Es el complemento exacto de la condición del tooltip en script.js. */
+@media (hover: none), (pointer: coarse), (pointer: none) {
+    .nav-type {
+        position: static;
+        width: auto;
+        height: auto;
+        clip: auto;
+        clip-path: none;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        margin-top: 2px;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--text-muted);
+    }
+}
+.nav-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 70;
+    max-width: 260px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #1f2328;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+.nav-tip.show { opacity: 1; }
 .nav-items li a:hover { background: rgba(9,105,218,0.08); color: var(--accent); }
 .nav-items li a.active {
     background: rgba(9,105,218,0.12);
@@ -1747,7 +1882,8 @@ body.lightbox-open { overflow: hidden; }
     .brand h1 { font-size: 17px; }
     .sidebar-close { display: flex; align-items: center; justify-content: center; }
 
-    .nav-items li a { padding: 12px 14px; font-size: 15px; }
+    .nav-items li a { padding: 8px 12px; font-size: 15px; }
+    .nav-thumb { width: 40px; height: 40px; }
 
     .content {
         padding: 20px 16px 40px;
@@ -1831,6 +1967,42 @@ SCRIPT_JS = r"""document.addEventListener('DOMContentLoaded', function () {
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
     });
+
+    // Tooltip del menú: tipo de equipo al pasar el mouse sobre el TAG. En
+    // celular no hay hover: ahí el tipo ya se ve bajo el TAG (@media (hover: none)).
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        var navTip = document.createElement('div');
+        navTip.className = 'nav-tip';
+        navTip.setAttribute('aria-hidden', 'true');  // el tipo ya está en el texto del enlace
+        document.body.appendChild(navTip);
+        var hideNavTip = function () { navTip.classList.remove('show'); };
+        var showNavTip = function (a) {
+            var t = a.querySelector('.nav-type');
+            var txt = t ? t.textContent.trim() : '';
+            if (!txt) return;
+            navTip.textContent = txt;
+            var r = a.getBoundingClientRect();
+            var w = navTip.offsetWidth, ht = navTip.offsetHeight;
+            var left = r.right + 8, top = r.top + (r.height - ht) / 2;
+            if (left + w > window.innerWidth - 8) {  // no cabe a la derecha: debajo del TAG
+                left = Math.max(8, Math.min(r.left + 46, window.innerWidth - w - 8));
+                top = r.bottom + 4;
+            }
+            navTip.style.left = left + 'px';
+            navTip.style.top = Math.max(8, top) + 'px';
+            navTip.classList.add('show');
+        };
+        document.querySelectorAll('.nav-items a').forEach(function (a) {
+            a.addEventListener('mouseenter', function () { showNavTip(a); });
+            a.addEventListener('mouseleave', hideNavTip);
+            a.addEventListener('focus', function () { showNavTip(a); });
+            a.addEventListener('blur', hideNavTip);
+        });
+        var navScroller = document.querySelector('.sidebar');
+        if (navScroller) navScroller.addEventListener('scroll', hideNavTip, { passive: true });
+        window.addEventListener('scroll', hideNavTip, { passive: true });
+        window.addEventListener('resize', hideNavTip);
+    }
 
     // Abrir automáticamente la categoría con link activo (o todas si no hay activo)
     var active = document.querySelector('.nav-items a.active');
@@ -2192,6 +2364,11 @@ def generate_site(items: list[Item], output_dir: Path, config: Optional[dict] = 
     icons_dir.mkdir(parents=True, exist_ok=True)
     (icons_dir / "generic-image.svg").write_text(GENERIC_IMAGE_SVG, encoding="utf-8")
     print("   ✅ styles.css + script.js + .nojekyll + assets/icons/generic-image.svg")
+
+    # Miniaturas del menú lateral (antes de armar cualquier página)
+    n_thumbs = make_nav_thumbs(items, output_dir)
+    if n_thumbs:
+        print(f"   ✅ {n_thumbs} miniaturas del menú en {NAV_THUMBS_DIR}/")
 
     # Home
     sidebar_home = build_nav(grouped, rel_prefix="")

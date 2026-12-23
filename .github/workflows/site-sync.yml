@@ -29,7 +29,7 @@ jobs:
       - name: Revisar cambios y regenerar
         id: sync
         run: |
-          pip install --quiet openpyxl
+          pip install --quiet openpyxl Pillow
           python3 site_sync.py | tee /tmp/sync.log
           grep -q '^changed=true' /tmp/sync.log && echo "changed=true" >> "$GITHUB_OUTPUT" || echo "changed=false" >> "$GITHUB_OUTPUT"
 

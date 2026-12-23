@@ -44,6 +44,42 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // Tooltip del menú: tipo de equipo al pasar el mouse sobre el TAG. En
+    // celular no hay hover: ahí el tipo ya se ve bajo el TAG (@media (hover: none)).
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        var navTip = document.createElement('div');
+        navTip.className = 'nav-tip';
+        navTip.setAttribute('aria-hidden', 'true');  // el tipo ya está en el texto del enlace
+        document.body.appendChild(navTip);
+        var hideNavTip = function () { navTip.classList.remove('show'); };
+        var showNavTip = function (a) {
+            var t = a.querySelector('.nav-type');
+            var txt = t ? t.textContent.trim() : '';
+            if (!txt) return;
+            navTip.textContent = txt;
+            var r = a.getBoundingClientRect();
+            var w = navTip.offsetWidth, ht = navTip.offsetHeight;
+            var left = r.right + 8, top = r.top + (r.height - ht) / 2;
+            if (left + w > window.innerWidth - 8) {  // no cabe a la derecha: debajo del TAG
+                left = Math.max(8, Math.min(r.left + 46, window.innerWidth - w - 8));
+                top = r.bottom + 4;
+            }
+            navTip.style.left = left + 'px';
+            navTip.style.top = Math.max(8, top) + 'px';
+            navTip.classList.add('show');
+        };
+        document.querySelectorAll('.nav-items a').forEach(function (a) {
+            a.addEventListener('mouseenter', function () { showNavTip(a); });
+            a.addEventListener('mouseleave', hideNavTip);
+            a.addEventListener('focus', function () { showNavTip(a); });
+            a.addEventListener('blur', hideNavTip);
+        });
+        var navScroller = document.querySelector('.sidebar');
+        if (navScroller) navScroller.addEventListener('scroll', hideNavTip, { passive: true });
+        window.addEventListener('scroll', hideNavTip, { passive: true });
+        window.addEventListener('resize', hideNavTip);
+    }
+
     // Abrir automáticamente la categoría con link activo (o todas si no hay activo)
     var active = document.querySelector('.nav-items a.active');
     if (active) {

@@ -518,8 +518,11 @@ body.lightbox-open { overflow: hidden; }
 }
 .nav-group.open .nav-items { max-height: 6000px; }
 .nav-items li a {
-    display: block;
-    padding: 10px 12px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
     font-size: 14px;
     color: var(--text);
     text-decoration: none;
@@ -527,6 +530,67 @@ body.lightbox-open { overflow: hidden; }
     border-left: 2px solid transparent;
     margin-bottom: 2px;
 }
+/* Miniatura a la izquierda del TAG (assets/thumbs/, la genera el migrador) */
+.nav-thumb {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #fff;
+    border: 1px solid var(--border);
+}
+.nav-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.nav-tag { overflow-wrap: anywhere; }
+/* Tipo de equipo. Con mouse queda oculto a la vista (lo leen los lectores de
+   pantalla) y se muestra en el tooltip .nav-tip al pasar el mouse. */
+.nav-type {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+/* Celular y tablet (sin hover o con puntero táctil): el tipo se ve siempre bajo el TAG.
+   Es el complemento exacto de la condición del tooltip en script.js. */
+@media (hover: none), (pointer: coarse), (pointer: none) {
+    .nav-type {
+        position: static;
+        width: auto;
+        height: auto;
+        clip: auto;
+        clip-path: none;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        margin-top: 2px;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--text-muted);
+    }
+}
+.nav-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 70;
+    max-width: 260px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #1f2328;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+.nav-tip.show { opacity: 1; }
 .nav-items li a:hover { background: rgba(9,105,218,0.08); color: var(--accent); }
 .nav-items li a.active {
     background: rgba(9,105,218,0.12);
@@ -779,7 +843,8 @@ body.lightbox-open { overflow: hidden; }
     .brand h1 { font-size: 17px; }
     .sidebar-close { display: flex; align-items: center; justify-content: center; }
 
-    .nav-items li a { padding: 12px 14px; font-size: 15px; }
+    .nav-items li a { padding: 8px 12px; font-size: 15px; }
+    .nav-thumb { width: 40px; height: 40px; }
 
     .content {
         padding: 20px 16px 40px;
