@@ -29,9 +29,9 @@ INSTRUMENTO,https://dexco-rpci.github.io/dexco-rpci/instrumentos/100-PI-013A.htm
 INSTRUMENTO,https://dexco-rpci.github.io/dexco-rpci/instrumentos/100-PI-013B.html
 INSTRUMENTO,https://dexco-rpci.github.io/dexco-rpci/instrumentos/100-PI-014A.html
 INSTRUMENTO,https://dexco-rpci.github.io/dexco-rpci/instrumentos/100-PI-014B.html
+INSTRUMENTO,https://dexco-rpci.github.io/dexco-rpci/instrumentos/100-SV-01.html
 INSTRUMENTO,https://dexco-rpci.github.io/dexco-rpci/instrumentos/100-TT-07.html
 INSTRUMENTO,https://dexco-rpci.github.io/dexco-rpci/instrumentos/100-TT-08.html
-INSTRUMENTO,https://dexco-rpci.github.io/dexco-rpci/instrumentos/100-XV-01.html
 TANQUE,https://dexco-rpci.github.io/dexco-rpci/tanques/100-TK-01.html
 TANQUE,https://dexco-rpci.github.io/dexco-rpci/tanques/100-TK-04.html
 TANQUE,https://dexco-rpci.github.io/dexco-rpci/tanques/100-TK-05.html

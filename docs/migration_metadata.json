@@ -1,6 +1,6 @@
 {
   "source": "plantilla_sitio.xlsx",
-  "generated_at": "2026-12-22T20:20:41.922174",
+  "generated_at": "2026-12-23T11:28:42.896692",
   "source_version": "2026-12-22T21:34:10.452505+00:00",
   "fichas_version": "",
   "logo_version": "",
@@ -693,7 +693,7 @@
       "resources": {}
     },
     {
-      "tag": "100-XV-01",
+      "tag": "100-SV-01",
       "category": "INSTRUMENTOS",
       "title": "ELECTROVÁLVULA DE LAVADO",
       "properties": {

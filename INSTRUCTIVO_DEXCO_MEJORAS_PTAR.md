@@ -317,7 +317,7 @@ Si se reconvierte después de cambiar cómo se separan los TAGs, borrar las carp
 
 - **Varios Excel:** DEXCO entrega uno de **Equipos** y otro de **Instrumentos**. Se convierten juntos: `python3 convert_fichas_to_template.py "<equipos>.xlsm" "<instrumentos>.xlsm"`. Un TAG repetido entre archivos queda con la primera ficha y avisa ⚠️. (Pendiente: la subida desde el celular en 🌐 Sitio todavía acepta un solo Excel.)
 - **Los TAGs salen de la celda "TAG N°"** de cada ficha, no del nombre de la hoja (el nombre solo se usa si no hay celda). En DEXCO el nombre de la hoja mentía: `100-P-04-05-06` eran **6** bombas (04/05/06 A y B), `100-PI` eran **8** manómetros, `100-LT-010 a 013` eran 4. Reglas: salto de línea, `·` y ` / ` separan TAGs; `A/B` pegado es un par; un TAG de **otro tipo** en la misma celda es alias del mismo aparato y se descarta (`100-FIT-03 / 100-FQI-03` → `100-FIT-03`).
-- **Leer los avisos ⚠️ del convertidor:** avisa si la celda no corresponde al nombre de la hoja. En DEXCO la hoja `100-XV-01` decía `100-SV-001`; el usuario confirmó `100-XV-01` y se corrigió en `xl/sharedStrings.xml` del `.xlsm` (a nivel de zip, sin perder imágenes ni macros). Esa corrección hay que llevarla también al Excel original en `D:` antes de re-exportar los PDF.
+- **Leer los avisos ⚠️ del convertidor:** avisa si la celda no corresponde al nombre de la hoja. En DEXCO la hoja `100-XV-01` decía `100-SV-001` en la celda. Primero se publicó como `100-XV-01`. El 2026-12-23 el usuario decidió **`100-SV-01`** y se renombró en todo: Excel, sitio y Supabase (Parte 6.9). Si el usuario cambia de opinión después de publicar, aplicar esa misma lista.
 - **Tipos nuevos:** `SD` = decantador centrífugo → **EQUIPOS** (en FANALCA iba a TANQUES), `TW` torre de enfriamiento → EQUIPOS, `XV`, `TT`, `PI`, `HS` → INSTRUMENTOS. Tipo nuevo fuera de la lista: preguntar qué equipo es (la fila del título de la ficha lo dice) y agregarlo.
 - **Título de la ficha** (el texto de la fila de la revisión: "TAMIZ ESTÁTICO TIPO J", "BOMBA DE AGUA"…) va a la columna Título y ya no aparece como propiedad suelta. El sitio, el admin y las **T-Card** lo usan como "servicio" cuando existe: en DEXCO el SERVICIO era igual en las 37 fichas ("Pretratamiento de agua residual no doméstica").
 - **Pares A/B en las fichas:** buscar "funcionamiento y Standby" en *Nº DE UNIDADES*: dice el régimen (en DEXCO: titular A + reserva B en los cuatro pares). Así no hay que preguntarlo a ciegas (dato 9).
@@ -493,7 +493,37 @@ Resultado en DEXCO (2026-12-23), 11 imágenes:
 | Equipos | 100-P-01A/B, 100-P-04/05/06 | 100-TK-01 y 100-TK-04/05 (isométricos propios), 100-PS-01 (Holly), 100-TW-01 (Protón) |
 | Instrumentos | 100-FIT-03, 100-LT-010 a 013, 100-LT-014, 100-AIT-03, 100-TT-07/08 | — |
 
-Siguen igual: los mezcladores, 100-P-02B y 100-SD-01, que ya traían foto real, y 100-XV-01, 100-HS-01 y 100-PI, que no tienen modelo. Equipos pasó de 1,09 a 1,17 MB e Instrumentos de 1,55 a 0,78 MB.
+Siguen igual: los mezcladores, 100-P-02B y 100-SD-01, que ya traían foto real, y 100-SV-01 (antes 100-XV-01), 100-HS-01 y 100-PI, que no tienen modelo. Equipos pasó de 1,09 a 1,17 MB e Instrumentos de 1,55 a 0,78 MB.
+
+### 6.9 🆕 DEXCO — Renombrar un TAG ya publicado
+
+En DEXCO la electroválvula pasó de `100-XV-01` a `100-SV-01` (pedido del usuario el 2026-12-23, ya publicada y con su fila en Supabase). El TAG es la clave en todas partes y se compara por texto exacto, así que hay que cambiarlo en cada lugar:
+
+1. **Revisar en Supabase qué cuelga del TAG.** Hay que contar filas en todas las tablas con `tag_id`:
+   - `maintenance_records`, `maintenance_manual_schedule`, `maintenance_skips`;
+   - `tag_photos`, `tag_resources`;
+   - `equipment_tags`.
+
+   En DEXCO solo estaba `equipment_tags`. Si hay registros, también se cambian (ver "Histórico de mantenimientos" en `CLAUDE.md`), con respaldo previo.
+2. **Excel de fichas, en `D:` y en la copia de WSL**, a nivel ZIP como en la Parte 6.8, con respaldo en `Versiones Anteriores/… (antes TAG <nuevo> AAAAMMDD).xlsm`. Cambiar:
+   - `xl/workbook.xml`: el nombre de la hoja y el área de impresión `'<hoja>'!$A$1:…`;
+   - `docProps/app.xml`: el nombre en `TitlesOfParts`, dos veces;
+   - `xl/sharedStrings.xml`: la celda "TAG N°";
+   - el dibujo, si trae el código escrito. En DEXCO el círculo decía "XV": se cambió el texto en el SVG y, en el PNG de respaldo, se borró esa zona y se escribió con `arialbd.ttf` de `/mnt/c/Windows/Fonts`. **No re-renderizar el SVG con Chromium:** en el WSL no hay Arial y cambia la letra de todo el dibujo.
+
+   Comprobar con `read_workbook` que sale el TAG nuevo sin avisos, y con openpyxl que solo cambió esa celda.
+3. **Repo:**
+   - `plantilla_sitio.xlsx` y `TAG_RESOURCES.xlsx`: columna A, con openpyxl, comparando contra `git show HEAD:…`;
+   - `git mv docs/assets/images/<viejo> docs/assets/images/<nuevo>` y la clave en `manifest.json`;
+   - `supabase/datos/<planta>_rutinas.sql`.
+
+   No volver a correr `convert_fichas`: re-extraería las imágenes, y la foto del fabricante saldría repetida (Parte 6.8).
+4. **Supabase:** `update public.equipment_tags set tag_id = '<nuevo>' where tag_id = '<viejo>' returning *;` con `supabase db query --linked`, después de comprobar el ref. Confirmar por REST que `maintenance_schedule` ya trae el TAG nuevo.
+5. **Sitio:** regenerar con el `SITE_SOURCE_VERSION` aplicado (Parte 10) y luego:
+   - `grep -rl <viejo> docs` tiene que quedar vacío;
+   - con `http.server`, la ficha nueva tiene que dar 200 y la vieja 404;
+   - correr los tests, y después commit y push.
+6. **QR:** la URL cambia (`instrumentos/<nuevo>.html`). Un sticker impreso con la URL vieja queda roto: hay que reimprimirlo desde `urls.txt` o el admin.
 
 ---
 
@@ -889,7 +919,9 @@ Montaje del 2026-12-22. El detalle está en cada parte, marcado 🆕 DEXCO.
 |---|---|---|
 | `permission denied for table site_settings` (42501) con la anon key; el sitio, el admin, `site-sync`, `admin-users` y los respaldos fallan | Los proyectos nuevos de Supabase no dan permisos por defecto en `public`; las migraciones los daban por sentados | Migración `20261222120000_permisos_data_api.sql` (en el código de DEXCO) + consulta de comprobación (Parte 8.1) |
 | Una hoja da 1 TAG y eran 6 (`100-P-04-05-06`), 8 (`100-PI`) o 4 (`100-LT-010 a 013`) | El convertidor leía solo el nombre de la hoja | Los TAGs salen de la celda "TAG N°" (Parte 5.4) |
-| La hoja dice `100-XV-01` y la celda `100-SV-001` | La celda G15 del original de `D:` (guardado el 25-nov) dice `100-SV-001`; el respaldo `Versiones Anteriores/…_20261125_antes_retag.xlsm` dice `100-XV-01` | Aviso ⚠️ del convertidor; el usuario decidió `100-XV-01` para el sitio. La copia de WSL lleva `100-XV-01`; **el original de `D:` sigue con `100-SV-001`** hasta que el usuario diga si se corrige allá |
+| La hoja dice `100-XV-01` y la celda `100-SV-001` | Error en la ficha (el respaldo `…_20261125_antes_retag.xlsm` decía `100-XV-01` en las dos) | Aviso ⚠️ del convertidor. El usuario decidió primero `100-XV-01` y, el 2026-12-23, **`100-SV-01`**: se renombró en todo (Parte 6.9) |
+| El Excel de `D:` cambió solo minutos después de guardarlo (`[trash]/000N.dat`, `customXml` con otra `contentTypeVersion`, hora redondeada a segundos) | "Proyectos - General" es una biblioteca de SharePoint sincronizada: al subir el archivo le reescribe los metadatos | Es normal: celdas, hojas, imágenes y macros no cambian. Comparar por contenido (celdas e imágenes), no por `sha1` |
+| Sobrescribí en `D:` un guardado de Excel hecho 30 s antes (alguien renombró la hoja mientras yo trabajaba) | La comprobación "sin cambios" iba en una cadena `cmp … && echo`: con `set -e`, un fallo dentro de `&&` no corta el script | Comprobar con `cmp … \|\| exit 1`, y justo antes de escribir. Los archivos en la nube no dejan `~$…`: mirar también `tasklist.exe /FI "IMAGENAME eq EXCEL.EXE"`. Se salvó porque el respaldo se hace antes de escribir |
 | Cambié la imagen PNG dentro del Excel y Excel sigue mostrando la caricatura | La caricatura es SVG con un PNG de respaldo (`<asvg:svgBlip>`); Excel muestra el SVG | Quitar el svgBlip, su relación y el `.svg` (Parte 6.8) |
 | Las fichas vienen en dos Excel (Equipos e Instrumentos) | El sistema asumía uno | `convert_fichas_to_template.py A.xlsm B.xlsm`. Pendiente: la subida desde el celular |
 | Las T-Card y el admin muestran el mismo texto en todos los equipos | SERVICIO igual en todas las fichas | El título de la ficha se usa como "servicio" (`Item.servicio`) |

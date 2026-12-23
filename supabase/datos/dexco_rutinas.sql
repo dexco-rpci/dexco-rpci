@@ -141,7 +141,7 @@ with t(tag_id, class_code, group_key, regime) as (values
   ('100-PI-014A', 'MANOMETRO',           null,        'normal'),
   ('100-PI-014B', 'MANOMETRO',           null,        'normal'),
   ('100-HS-01',   'PARO_EMERGENCIA',     null,        'normal'),
-  ('100-XV-01',   'VALVULA_SOLENOIDE',   null,        'normal')
+  ('100-SV-01',   'VALVULA_SOLENOIDE',   null,        'normal')
 )
 insert into public.equipment_tags (tag_id, class_id, group_key, regime)
 select t.tag_id, c.id, t.group_key, t.regime
